@@ -127,7 +127,9 @@ Run → Open in Browser ─► WebPublisher ── web_prepare ──► Pyodide
 - `src/app/web.ts` follows `ui/main_files.py` `open_in_browser` and `program_in_browser`.
 - The preview's page is the IDE's own (`src/web/host-page.ts`): it gives the folder's files to a
   sandboxed frame (`src/web/frame.js`), where the game runs with an origin of its own, so the code
-  of a project has nothing of the IDE's storage within reach.
+  of a project has nothing of the IDE's storage within reach. The frame offers the files to
+  upstream's loaders as `window.lmsFiles` and `window.lmsRuntime`, since nothing can be fetched
+  there.
 
 ## Offline
 

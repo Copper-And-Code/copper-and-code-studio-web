@@ -6,8 +6,8 @@ tagged.
 
 | #   | Request                                                 | State                         |
 | --- | ------------------------------------------------------- | ----------------------------- |
-| 1   | Web runtime as a release asset                          | done for `v0.7.0` to `v0.9.1` |
-| 2   | `mpy-cross` in WebAssembly as a release asset           | done for `v0.7.0` to `v0.9.1` |
+| 1   | Web runtime as a release asset                          | done for `v0.7.0` to `v0.9.2` |
+| 2   | `mpy-cross` in WebAssembly as a release asset           | done for `v0.7.0` to `v0.9.2` |
 | 3   | A CI check that the Qt-free packages stay Qt-free       | proposed                      |
 | 4   | Test files that load without Qt                         | proposed                      |
 | 5   | The project document without Qt                         | proposed                      |
@@ -19,9 +19,9 @@ tagged.
 | 11  | Removing the folder a program ran from                  | proposed                      |
 | 12  | The web IDE's texts in `it.json`                        | proposed                      |
 | 13  | An LVGL assertion that does not spin in the web runtime | proposed                      |
-| 14  | The tests of `cac_settings` on any platform             | proposed                      |
-| 15  | Examples that start without `socket`                    | proposed                      |
-| 16  | A web loader that takes its files from the page         | proposed                      |
+| 14  | The tests of `cac_settings` on any platform             | done in `v0.9.2`              |
+| 15  | Examples that start without `socket`                    | done in `v0.9.2`              |
+| 16  | A web loader that takes its files from the page         | done in `v0.9.2`              |
 
 ---
 
@@ -292,6 +292,9 @@ look for it in `tmp_path` and fail, and one test finds the file another left
 **Test.** The file's own tests, on a platform that is none of the three: in Pyodide, or with
 `sys.platform` patched to another name.
 
+**State on 28 November 2026.** Done in `v0.9.2`: the fixture says where the file is. The nine
+tests of the file pass in Pyodide, and the web IDE no longer leaves any of them out.
+
 ## 15. Examples that start without `socket`
 
 **What.** In FTP Server and Photo Frame, import `socket` where the server starts, not when the
@@ -312,6 +315,12 @@ budget test still finds no RAM for them (`tests/e2e/designer.spec.ts`, 2026-11-2
 
 **Test.** Each example started in the web runtime reaches its first screen; upstream's
 `tests/test_example_files.py` could import each module of an example with `socket` missing.
+
+**State on 28 November 2026.** Done in `v0.9.2`: both examples start without the server where
+there is no `socket`. In the web IDE's simulator each draws its first screen, on 3 engines
+(`tests/e2e/simulator.spec.ts`), and the budget measures the RAM of all 21 examples
+(`tests/e2e/designer.spec.ts`). Upstream's two new tests of it pass in Pyodide. The web version
+made by `build/web.py` for the two was not opened.
 
 ## 16. A web loader that takes its files from the page
 
@@ -336,3 +345,9 @@ embeds a game in a sandboxed frame of a site of their own.
 
 **Test.** A page that defines the two hooks and sits in an `<iframe sandbox="allow-scripts">`
 with no file next to it runs the game; the folder served by a static server runs it as before.
+
+**State on 28 November 2026.** Done in `v0.9.2`, as asked: `window.lmsFiles(name)` and
+`window.lmsRuntime = { module, wasm }`, described in upstream's `docs/publish-web.md`, section 7.
+The frame of the web IDE's preview offers both and no longer answers `fetch` nor rewrites the
+folder's modules (`src/web/frame.js`); a game and a program run in it on 3 engines
+(`tests/e2e/web.spec.ts`).

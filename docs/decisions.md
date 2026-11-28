@@ -855,6 +855,7 @@ IDE's origin. See the next section.
   the files would have on a host. This depends on how upstream's loaders are written: upstream
   request 16 asks for loaders that take their files from the page, to drop the rewriting. The
   tests of the preview run a game and a program in the three engines, and fail if a tag breaks it.
+  (Upstream `v0.9.2` has such loaders, and the frame no longer does this: see "Upstream v0.9.2".)
 - **The worker of the preview serves a page in the IDE's origin only if the IDE made it**
   (`public/preview/sw.js`): any other file of a folder opened as a page gets
   `Content-Security-Policy: sandbox`, so an HTML file that a program carries in its folder is not
@@ -891,3 +892,22 @@ IDE's origin. See the next section.
   what it had written, and one that counts its starts in a file never got past the first. Every
   message of a frame now carries the token of its run (`Simulator.token`), and a message without
   a source is taken when it has that token.
+
+## Upstream v0.9.2 (2026-11-28)
+
+- **The tag answers three requests of this project** (14, 15, 16 in `docs/upstream-requests.md`),
+  and changes nothing else that the IDE uses. The runtime assets are the bytes of `v0.8.0` again.
+- **The frame of the preview offers the folder's files, and no longer rewrites anything**
+  (`src/web/frame.js`). Upstream's loaders take their files from `window.lmsFiles(name)` and
+  MicroPython from `window.lmsRuntime` when the page has them. The frame sets both from the files
+  the IDE's page gave it, imports `micropython.mjs` from a `blob:` URL, and loads the folder's
+  scripts from `blob:` URLs as they are. Gone: the `fetch` of its own, the import map, and the
+  relative imports and `import.meta.url` written out as text, which depended on how the loaders
+  were written. A name the loader asks for is looked up from the page's folder first (`game/…`,
+  a program's `flash/…`), then from the loader's own (`system/…`).
+- **FTP Server and Photo Frame start in the browser**, without their server, and have a test of
+  their own in the simulator, since they are the two examples that stopped at their first line.
+  The RAM of every example is now measured, and the test of the budget expects it of all.
+- **Fewer of upstream's tests are left out**: none of `cac_settings` (four were), and of the FTP
+  server's file only the four that open a socket, since its new test of a start without sockets
+  runs in Pyodide. 837 pass, 6 more than at `v0.9.1`.

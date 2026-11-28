@@ -139,6 +139,30 @@ for (const game of ['snake', 'fifteen']) {
   });
 }
 
+// On a board these two serve over the network. Until upstream v0.9.2 they imported `socket` when
+// they started, and stopped there: the browser's runtime has none (upstream request 15).
+for (const example of ['ftp-server', 'photo-frame']) {
+  test(`${example} starts without sockets, and draws its first screen`, async ({ page }) => {
+    await start(page);
+    await menu(page, 'File', 'Open Example', example);
+    await expect(page.getByTestId('project-file')).toHaveText(`Examples: ${example}/project.json`);
+    await page.keyboard.press('F5');
+    await expect(page.getByTestId('sim-status')).toContainText('RGB565', { timeout: 60_000 });
+    await expect(page.getByTestId('sim-frame')).toBeVisible();
+    await page.waitForTimeout(2000); // a program that fails, fails at once
+    const printed = await transcript(page);
+    expect(printed).not.toContain('Traceback');
+    expect(printed).not.toContain('ImportError');
+    await page.keyboard.press('Shift+F5');
+    await expect(page.getByTestId('sim-status')).toHaveText('Simulator stopped');
+    const drawn = await page.evaluate(async () => {
+      const frame = await window.lmsStudio.studio?.run?.firstFrame();
+      return frame ? new Set(frame).size : 0;
+    });
+    expect(drawn, printed).toBeGreaterThan(1); // more than one colour: a screen, not a blank
+  });
+}
+
 test('the key that starts a project lets its Buzzer play', async ({ page }) => {
   await start(page);
   await menu(page, 'File', 'Open Example', 'simon');

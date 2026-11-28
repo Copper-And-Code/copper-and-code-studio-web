@@ -45,8 +45,7 @@ async function open() {
   frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
   frame.setAttribute('allow', 'autoplay; fullscreen');
   frame.title = document.title;
-  // A classic script, not a module: the frame adds an import map for the folder's modules, and
-  // a browser takes an import map only before the first module of the page.
+  // a classic script: it is written here as text, with no file of its own to import
   frame.srcdoc =
     '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>' +
     frameScript.replace(/<\/(script)/gi, '<\\/$1') +

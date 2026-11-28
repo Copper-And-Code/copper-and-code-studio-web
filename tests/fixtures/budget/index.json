@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.1",
+  "upstreamVersion": "0.9.2",
   "budgets": {
     "block-drop": {
       "flash": 56314,
@@ -52,9 +52,9 @@
       "flashByName": 19195
     },
     "ftp-server": {
-      "flash": 32513,
-      "ram": 73376,
-      "flashByName": 32513
+      "flash": 32626,
+      "ram": 73568,
+      "flashByName": 32626
     },
     "orbit": {
       "flash": 19995,
@@ -62,9 +62,9 @@
       "flashByName": 19667
     },
     "photo-frame": {
-      "flash": 73870,
-      "ram": 997312,
-      "flashByName": 73870
+      "flash": 73925,
+      "ram": 997408,
+      "flashByName": 73925
     },
     "sandwich-tower": {
       "flash": 23319,

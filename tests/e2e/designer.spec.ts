@@ -924,10 +924,6 @@ const budgets = (
   }
 ).budgets;
 
-// Examples that import `socket` when they start: the browser's runtime has none, so they stop at
-// the import and their RAM cannot be measured (upstream request 15). The flash is still exact.
-const NEED_SOCKETS = ['ftp-server', 'photo-frame'];
-
 test("the budget in the status bar: the flash is upstream's on every example, the RAM measured", async ({
   page,
 }) => {
@@ -947,8 +943,8 @@ test("the budget in the status bar: the flash is upstream's on every example, th
       )
       .toMatchObject({ flash: expected.flashByName });
     const measured = await page.evaluate(() => window.lmsStudio.studio?.budget?.budget?.ram ?? 0);
-    if (NEED_SOCKETS.includes(name)) expect(measured, `${name}: RAM`).toBe(0);
-    else expect(measured, `${name}: RAM`).toBeGreaterThan(0);
+    // the RAM is measured by running the app: every example starts in the browser's runtime
+    expect(measured, `${name}: RAM`).toBeGreaterThan(0);
     await expect(page.getByTestId('budget')).toContainText('Flash ');
   }
 });
