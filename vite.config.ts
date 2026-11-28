@@ -18,6 +18,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // A coverage run (pnpm coverage): the scripts as they are written, with their source maps,
+    // so that what the browser records as run can be taken back to the lines of src/.
+    ...(process.env.LMS_COVERAGE ? { sourcemap: true, minify: false } : {}),
   },
   worker: {
     format: 'es',

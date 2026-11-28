@@ -14,7 +14,7 @@
 /**
  * @typedef {{ type: 'start', mode: 'project' | 'program' | 'frame', mjs?: string,
  *   wasm?: ArrayBuffer, width: number, height: number, board: string, entry: string,
- *   system: SimFile[], files: SimFile[], capture: Capture | null }} Start
+ *   system: SimFile[], files: SimFile[], capture: Capture | null, token?: string }} Start
  */
 /**
  * The runtime loaded before there is anything to run (the designer's preview draws a page many
@@ -58,9 +58,17 @@ let known = new Map();
   return taken;
 };
 
-/** @param {unknown} message @param {Transferable[]} [transfer] */
+/**
+ * The token of the run, from its start: on every message, for the IDE to know the ones this page
+ * posts while it unloads. Chromium gives those no source, and they are the flash and the last
+ * prints of a program that resets itself (machine.reset() loads this page again).
+ * @type {string | null}
+ */
+let token = null;
+
+/** @param {object} message @param {Transferable[]} [transfer] */
 function post(message, transfer = []) {
-  window.parent.postMessage(message, '*', transfer);
+  window.parent.postMessage(token === null ? message : { ...message, token }, '*', transfer);
 }
 
 // ---- output: bytes, sent in batches ----
@@ -423,6 +431,7 @@ async function loadRuntime(forMode, mjsText, wasmBytes) {
 /** @param {Start} start */
 async function begin(start) {
   mode = start.mode;
+  token = start.token ?? null;
   canvas.width = start.width;
   canvas.height = start.height;
   document.documentElement.style.setProperty('--ratio', `${start.width} / ${start.height}`);

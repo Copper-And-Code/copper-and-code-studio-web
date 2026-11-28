@@ -43,6 +43,7 @@ pnpm goldens      # upstream on the host, Python 3.11 or later
 pnpm test:py      # upstream in Pyodide: goldens, audit, upstream's own tests
 pnpm exec playwright install --with-deps chromium firefox webkit
 pnpm e2e          # Chromium, Firefox and WebKit
+pnpm coverage     # which lines of src/ the three suites run, file by file
 ```
 
 Node 22.12 or later, and pnpm, at the version in `package.json`.

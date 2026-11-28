@@ -6,7 +6,7 @@ import { createServer, type Server } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Frame, Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { expect, test } from './fixtures.ts';
 
@@ -63,7 +63,7 @@ async function menu(page: Page, top: string, ...path: string[]) {
 const dialog = (page: Page) => page.locator('lms-dialogs dialog[open]');
 
 /** The game's page started its game: main.main() runs, nothing failed. */
-async function expectRunning(page: Page, flag: 'lms' | 'program' = 'lms') {
+async function expectRunning(page: Page | Frame, flag: 'lms' | 'program' = 'lms') {
   if (flag === 'lms') {
     await page.waitForFunction(
       () => (window as unknown as { lms?: { running?: boolean } }).lms?.running === true,
@@ -141,13 +141,70 @@ async function openPreview(page: Page, context: BrowserContext): Promise<Page> {
   return game;
 }
 
+/** The sandboxed frame the IDE's page runs the folder in (src/web/host.js). */
+async function gameFrame(game: Page): Promise<Frame> {
+  const frame = await (await game.waitForSelector('iframe[sandbox]')).contentFrame();
+  if (!frame) throw new Error('the preview has no frame');
+  return frame;
+}
+
+/** What code running in a page can reach of the storage of the IDE's site. */
+const reach = (target: Page | Frame) =>
+  target.evaluate(async () => {
+    const tried = async (use: () => unknown) => {
+      try {
+        await use();
+        return 'reached';
+      } catch {
+        return 'refused';
+      }
+    };
+    return {
+      origin: self.origin,
+      settings: await tried(() => window.localStorage.length),
+      workspace: await tried(() => navigator.storage.getDirectory()),
+      caches: await tried(() => caches.keys()),
+      folders: await tried(
+        () =>
+          new Promise((resolve, reject) => {
+            const request = indexedDB.open('lms-studio');
+            request.onsuccess = resolve;
+            request.onerror = reject;
+          }),
+      ),
+    };
+  });
+
 test('Open in Browser shows the game in a new tab of the IDE', async ({ page, context }) => {
   test.setTimeout(240_000);
   await start(page);
   await buildExample(page, 'fifteen');
   const game = await openPreview(page, context);
   expect(new URL(game.url()).pathname).toMatch(/\/preview\/Fifteen-web-[0-9a-z]+\/index\.html$/);
-  await expectRunning(game);
+  await expect(game).toHaveTitle('Fifteen');
+  const frame = await gameFrame(game);
+  await expectRunning(frame);
+  // The code of the project reaches JavaScript (MicroPython's js): where it runs, nothing the
+  // IDE keeps in the browser is within reach. The IDE's own page still has it all.
+  expect(await reach(frame)).toEqual({
+    origin: 'null',
+    settings: 'refused',
+    workspace: 'refused',
+    caches: 'refused',
+    folders: 'refused',
+  });
+  expect((await reach(page)).origin).toBe(new URL(page.url()).origin);
+  // and a file of the folder opened as a page of its own gets no origin of the IDE's either
+  const other = new URL('game/other.html', game.url()).href;
+  await page.evaluate(async (address) => {
+    const cache = await caches.open('lms-web-preview');
+    await cache.put(
+      address,
+      new Response('<p>a page of the project</p>', { headers: { 'Content-Type': 'text/html' } }),
+    );
+  }, other);
+  const opened = await game.goto(other);
+  expect(opened?.headers()['content-security-policy']).toBe('sandbox');
   await expect(page.getByTestId('output')).toContainText(
     'Web version in Fifteen-web: to publish it, copy the folder to a static host.',
   );
@@ -172,5 +229,5 @@ test('Run in the Browser: a program without pages, its folder and the runtime', 
     timeout: 120_000,
   });
   const game = await openPreview(page, context);
-  await expectRunning(game, 'program');
+  await expectRunning(await gameFrame(game), 'program');
 });

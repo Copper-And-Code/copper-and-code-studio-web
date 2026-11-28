@@ -339,3 +339,66 @@ test('the swap file Chromium keeps while it writes a file is not listed', async 
   expect(names.there).toEqual(['notes.txt', 'notes.txt.crswap']);
   expect(names.listed).toEqual(['notes.txt']);
 });
+
+test('a Python module from the project tree: opened, renamed with the question on its imports, deleted', async ({
+  page,
+}) => {
+  await start(page);
+  await menu(page, 'File', 'Open Example', 'snake');
+  await expect(page.getByTestId('project-file')).toHaveText('Examples: snake/project.json');
+  // made from the menu of the Python Modules branch
+  await page.getByTestId('modules').click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'New Python Module…' }).click();
+  await dialog(page).locator('#text').fill('helpers');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  const module = page.getByTestId('module');
+  await expect(module).toHaveText('helpers.py');
+  await expect(page.getByTestId('tab-code')).toHaveAttribute('aria-selected', 'true');
+  // the general code imports it
+  await page.getByTestId('code-object').selectOption('module');
+  await visibleEditor(page).click();
+  await page.keyboard.press('ControlOrMeta+Home');
+  await page.keyboard.type('import helpers\n');
+
+  // from a page, a double click on the module opens its code
+  await page.locator('[data-testid^="tab-page-"]').first().click();
+  await module.dblclick();
+  await expect(page.getByTestId('tab-code')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('code-object').locator('option:checked')).toHaveText(
+    'Module: helpers.py',
+  );
+
+  // Rename Module…: a name that is not one is refused and asked again
+  await module.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rename Module…' }).click();
+  await dialog(page).locator('#text').fill('2 bad');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await expect(dialog(page)).toContainText('Invalid module name');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await expect(dialog(page).locator('#text')).toHaveValue('2 bad');
+  await dialog(page).locator('#text').fill('tools');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  // the general code imports the old name: said before the rename, with where
+  await expect(dialog(page)).toContainText('Code still imports helpers');
+  await dialog(page).getByRole('button', { name: 'Yes' }).click();
+  await expect(module).toHaveText('tools.py');
+  await expect(page.getByTestId('code-object').locator('option:checked')).toHaveText(
+    'Module: tools.py',
+  );
+
+  // Delete Module, from the keyboard's menu: No keeps it, Yes removes it, Undo brings it back
+  await module.focus();
+  await page.keyboard.press('Shift+F10');
+  await page.getByRole('menuitem', { name: 'Delete Module' }).click();
+  await expect(dialog(page)).toContainText('Delete the module tools.py? Undo can bring it back.');
+  await dialog(page).getByRole('button', { name: 'No' }).click();
+  await expect(module).toHaveText('tools.py');
+  await module.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Delete Module' }).click();
+  await dialog(page).getByRole('button', { name: 'Yes' }).click();
+  await expect(module).toHaveCount(0);
+  await expect(page.getByTestId('code-object')).toHaveValue('module');
+  await page.locator('[data-testid^="tab-page-"]').first().focus();
+  await menu(page, 'Edit', 'Undo');
+  await expect(module).toHaveText('tools.py');
+});

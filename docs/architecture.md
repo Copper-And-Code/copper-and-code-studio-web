@@ -19,7 +19,7 @@ host, Web Serial and the offline site; `docs/decisions.md` says why each piece i
 | Page designer: a canvas per page, Real LVGL Preview           | `src/app/designer.ts`, `src/app/preview.ts`, `src/ui/designer-view.ts` |
 | Board: Web Serial, upstream's DeviceSession in Pyodide        | `src/board/`, `src/app/device.ts`, `py/lms_board.py`, `py/serial/`     |
 | The demonstration board: a port without hardware              | `src/board/demo-board.ts`, `src/board/demo-frame.js`                   |
-| Web version of a game                                         | `src/app/web.ts`, `public/preview/sw.js`                               |
+| Web version of a game                                         | `src/app/web.ts`, `src/web/`, `public/preview/sw.js`                   |
 | Offline and installable                                       | `src/pwa/`, `scripts/sw-plugin.mjs`, `public/manifest.webmanifest`     |
 | Languages                                                     | `src/i18n/`, upstream's `translations/it.json`                         |
 | Capture mode for outside recorders (`docs/capture.md`)        | `src/capture/`, `src/sim/frame.js`                                     |
@@ -125,6 +125,9 @@ Run → Open in Browser ─► WebPublisher ── web_prepare ──► Pyodide
 ```
 
 - `src/app/web.ts` follows `ui/main_files.py` `open_in_browser` and `program_in_browser`.
+- The preview's page is the IDE's own (`src/web/host-page.ts`): it gives the folder's files to a
+  sandboxed frame (`src/web/frame.js`), where the game runs with an origin of its own, so the code
+  of a project has nothing of the IDE's storage within reach.
 
 ## Offline
 

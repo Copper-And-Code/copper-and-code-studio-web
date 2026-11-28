@@ -12,12 +12,12 @@ import { download } from '../storage/download.ts';
 import { canOpenFolders, pickFolder } from '../storage/folders.ts';
 import { type FileStore, type Location, joinPath, walkFiles } from '../storage/store.ts';
 import type { Dialogs } from '../ui/dialogs.ts';
+import { ENTRY, HOST_HEADER, PAGE_QUERY, PREVIEW_CACHE, hostPage } from '../web/host-page.ts';
 import { copyProgramIntoPython } from './run.ts';
 
 /** build/web.py MARKER and OLD_MARKERS: only a folder made by the IDE is replaced. */
 const MARKERS = ['.copper-and-code-studio-web', '.lvgl-mpy-studio-web'];
 const RUNTIME_FILES = ['micropython.mjs', 'micropython.wasm'];
-const PREVIEW_CACHE = 'lms-web-preview';
 // In local time, as a zip stores dates: the same files give the same zip in every time zone.
 const MTIME = new Date(2026, 0, 1);
 
@@ -200,7 +200,14 @@ export class WebPublisher {
     return true;
   }
 
-  /** The folder under the site's preview/, served by public/preview/sw.js; null without it. */
+  /**
+   * The folder under the site's preview/, served by public/preview/sw.js; null without it.
+   *
+   * The address is of the IDE's own site, and the code of a project reaches JavaScript
+   * (MicroPython's `js`): run there as it is, it would have the workspace, the settings and the
+   * folders of the PC within reach. So the folder's page is kept aside, and in its place goes a
+   * page made here (src/web/host-page.ts) that runs the folder in a sandboxed frame.
+   */
   async preview(build: WebBuild): Promise<string | null> {
     if (!('serviceWorker' in navigator) || typeof caches === 'undefined') return null;
     try {
@@ -214,13 +221,23 @@ export class WebPublisher {
       const id = `${build.name}-${Date.now().toString(36)}`;
       for (const [path, data] of build.files) {
         await cache.put(
-          new URL(`${id}/${path}`, scope).href,
+          new URL(`${id}/${path}${path === ENTRY ? PAGE_QUERY : ''}`, scope).href,
           new Response(data as Uint8Array<ArrayBuffer>, {
             headers: { 'Content-Type': contentType(path) },
           }),
         );
       }
-      return new URL(`${id}/index.html`, scope).href;
+      const page = build.files.get(ENTRY);
+      const title = page
+        ? new DOMParser().parseFromString(new TextDecoder().decode(page), 'text/html').title
+        : '';
+      await cache.put(
+        new URL(`${id}/${ENTRY}`, scope).href,
+        new Response(hostPage(title || build.name), {
+          headers: { 'Content-Type': contentType(ENTRY), [HOST_HEADER]: '1' },
+        }),
+      );
+      return new URL(`${id}/${ENTRY}`, scope).href;
     } catch {
       return null;
     }

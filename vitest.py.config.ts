@@ -9,5 +9,12 @@ export default defineConfig({
     setupFiles: ['tests/unit/setup.ts'],
     testTimeout: 60_000,
     execArgv: ['--experimental-wasm-jspi'],
+    // only with --coverage (pnpm coverage); scripts/coverage.mjs puts the suites together
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,js}'],
+      reporter: ['json'],
+      reportsDirectory: 'coverage/py',
+    },
   },
 });

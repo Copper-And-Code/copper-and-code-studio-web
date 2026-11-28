@@ -204,3 +204,47 @@ test('Run Program on a changed example runs the copy with the change', async ({ 
     path: 'shell/shell.py',
   });
 });
+
+test('machine.reset() in a program starts it again with what it wrote in its flash', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await start(page);
+  // counts its starts in a file of its flash, and resets itself twice
+  await page.evaluate(async () => {
+    const code = [
+      'import machine',
+      'try:',
+      '    count = int(open("count.txt").read())',
+      'except OSError:',
+      '    count = 0',
+      'count += 1',
+      'f = open("count.txt", "w")',
+      'f.write(str(count))',
+      'f.close()',
+      'print("start", count)',
+      'if count < 3:',
+      '    machine.reset()',
+      'print("stays up after", count, "starts")',
+      '',
+    ].join('\n');
+    const workspace = window.lmsStudio.studio?.stores.get('workspace');
+    await workspace?.write('reset/main.py', new TextEncoder().encode(code));
+  });
+  await page.evaluate(() =>
+    window.lmsStudio.studio?.run?.runProgram({ store: 'workspace', path: 'reset/main.py' }),
+  );
+  await expect
+    .poll(() => transcript(page), { timeout: 90_000 })
+    .toContain('stays up after 3 starts');
+  const printed = await transcript(page);
+  for (const line of ['start 1', 'start 2', 'start 3']) expect(count(printed, line)).toBe(1);
+  expect(count(printed, 'machine.reset(): the page starts again')).toBe(2);
+  // the flash the IDE keeps for the next run has the file as the last start left it
+  await page.keyboard.press('Shift+F5');
+  await expect(page.getByTestId('sim-status')).toHaveText('Simulator stopped');
+  await page.evaluate(() =>
+    window.lmsStudio.studio?.run?.runProgram({ store: 'workspace', path: 'reset/main.py' }),
+  );
+  await expect.poll(() => transcript(page), { timeout: 60_000 }).toContain('start 4');
+});

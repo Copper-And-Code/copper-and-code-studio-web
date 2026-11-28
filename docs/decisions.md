@@ -831,13 +831,63 @@ The tools:
 - **`pack-runtime.mjs` packs with a local time**, one o'clock: the same bytes as the assets
   published so far, packed in Italy, and the same in every time zone.
 
-Left open:
+Left open on that day, done the same evening: the web version opened from the IDE ran in the
+IDE's origin. See the next section.
 
-- **The web version opened from the IDE runs in the IDE's origin.** Run → Open in Browser serves
-  the folder under `preview/`, in a tab of the site, and the runtime has MicroPython's `js` module:
-  the code of a project reaches there what the IDE keeps in the browser (the workspace, the
-  settings, the folders of the PC it was given, the cached site). The simulator is in a sandboxed
-  iframe; this is not. Serving the page with `Content-Security-Policy: sandbox` does not work: a
-  page with an opaque origin is not served by a service worker (tried in the three engines). A
-  sandboxed iframe fed by the page works only if the folder's modules are rewritten, since a module
-  loaded from a `blob:` URL cannot resolve `./micropython.mjs`. The owner's to decide.
+## The web version in a frame of its own (2026-11-28)
+
+- **The code of a project does not run in the IDE's origin.** Run → Open in Browser served the
+  folder under `preview/`, in a tab of the site, and the runtime has MicroPython's `js` module: the
+  code of a project reached there what the IDE keeps in the browser (the workspace, the settings,
+  the folders of the PC it was given, the cached site, which it could replace). The simulator was
+  in a sandboxed iframe; this was not. It matters for a project that comes from someone else.
+- **The page at that address is the IDE's, and the game is in a sandboxed frame inside it**
+  (`src/web/host-page.ts`, `host.js`, `frame.js`). The IDE keeps the folder's own page aside
+  (`index.html?lms-page` in the Cache Storage) and puts a page of its own in its place, marked with
+  a header. That page runs no code of the project: it reads the folder's files and gives them to
+  an `<iframe sandbox="allow-scripts">`, whose origin is opaque.
+- **The folder is run from memory in the frame.** Serving the page with
+  `Content-Security-Policy: sandbox` does not work: a page with an opaque origin gets no file from
+  a service worker (tried in the three engines: the game does not load). And a module loaded from
+  a `blob:` URL cannot resolve `./micropython.mjs` nor `new URL(x, import.meta.url)`. So the frame
+  answers `fetch` with the folder's files, and loads its modules from `blob:` URLs through an
+  import map, after writing their relative imports and `import.meta.url` out as the addresses
+  the files would have on a host. This depends on how upstream's loaders are written: upstream
+  request 16 asks for loaders that take their files from the page, to drop the rewriting. The
+  tests of the preview run a game and a program in the three engines, and fail if a tag breaks it.
+- **The worker of the preview serves a page in the IDE's origin only if the IDE made it**
+  (`public/preview/sw.js`): any other file of a folder opened as a page gets
+  `Content-Security-Policy: sandbox`, so an HTML file that a program carries in its folder is not
+  a way around.
+- **What a game loses in the preview**: storage of its own (`localStorage` and the like are
+  refused in a sandboxed frame) and new windows. Upstream's pages use neither. On a host of its
+  own, the folder is served as it is and has both.
+
+## Which lines the tests run (2026-11-28)
+
+- **`pnpm coverage` puts the three suites together** (`scripts/coverage.mjs`): vitest's own record
+  for the unit tests and for the tests with Pyodide, and Chromium's record of each browser test
+  (`tests/e2e/fixtures.ts`, with `LMS_COVERAGE=1`). The interface is run almost only by the
+  browser tests, so a number from vitest alone said little: 19%.
+- **The build of a coverage run is not minified and has source maps**, for the browser's record,
+  which is of the built script, to be taken back to the lines of `src/`. Three things made the
+  first numbers wrong, and are handled in the script: a page loaded again leaves of its script
+  only "it ran" (the record is taken before a test loads the page again, and a record without
+  the functions inside is left out); a source that the build puts only partly in a script counted
+  its other lines as run (only the lines a script holds are counted); the scripts the IDE writes
+  into a frame have no address (they are known by their text).
+- **What a worker of the browser runs is not in the record**, nor is the page of a web version.
+  Those files are left out of the number, not counted as never run. The service worker is counted
+  through unit tests that load it under Node with a made-up Cache Storage (`tests/unit/sw.test.ts`).
+- **A coverage run is slower**, and two tests that measure times may fail in it: the report is
+  written all the same, and `pnpm e2e` is what says whether the tests pass.
+- **The tests added from its first report** went to what no test ran: the service worker, file
+  tabs with a file changed outside, a module handled from the project tree, the questions for a
+  project changed or deleted by another program, a folder and an import in the Files panel, the
+  board's side of the Files panel, a program that resets itself.
+- **`machine.reset()` lost the flash in Chromium**, found by the last of those tests. The frame
+  posts the flash and the last prints while it unloads, and Chromium gives such a message no
+  source: the IDE took it for a stranger's and dropped it, so the program started again without
+  what it had written, and one that counts its starts in a file never got past the first. Every
+  message of a frame now carries the token of its run (`Simulator.token`), and a message without
+  a source is taken when it has that token.

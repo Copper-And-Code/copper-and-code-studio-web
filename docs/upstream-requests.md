@@ -21,6 +21,7 @@ tagged.
 | 13  | An LVGL assertion that does not spin in the web runtime | proposed                      |
 | 14  | The tests of `cac_settings` on any platform             | proposed                      |
 | 15  | Examples that start without `socket`                    | proposed                      |
+| 16  | A web loader that takes its files from the page         | proposed                      |
 
 ---
 
@@ -311,3 +312,27 @@ budget test still finds no RAM for them (`tests/e2e/designer.spec.ts`, 2026-11-2
 
 **Test.** Each example started in the web runtime reaches its first screen; upstream's
 `tests/test_example_files.py` could import each module of an example with `socket` missing.
+
+## 16. A web loader that takes its files from the page
+
+**What.** Let `runtime/web/lms_web.js` and `lms_program.js` take the folder's files from the page
+that hosts them, when it offers them, instead of always fetching them next to themselves: for
+example a `window.lmsFiles(name)` that returns the bytes of a file, and a `window.lmsRuntime`
+with the module of `micropython.mjs` and the bytes of `micropython.wasm`. Without them, the
+loaders fetch as today, so a folder on a static host does not change.
+
+**Why.** The code of a game reaches JavaScript through MicroPython's `js` module, so a web
+version runs with whatever its page can reach. The web IDE opens it in a sandboxed iframe, for
+the game to have an origin of its own and nothing of the IDE's storage within reach. A page with
+an opaque origin gets no file from a service worker, and a module loaded from a `blob:` URL
+cannot resolve `import "./micropython.mjs"` nor `new URL("micropython.wasm", import.meta.url)`.
+So the web IDE runs the folder from memory (`src/web/frame.js`): it answers `fetch` itself, and
+rewrites the relative imports and `import.meta.url` of the folder's modules as text before it
+loads them from `blob:` URLs. That rewriting depends on how the loaders are written today; a
+loader that asks the page for its files would need none of it. The same would serve anyone who
+embeds a game in a sandboxed frame of a site of their own.
+
+**Where.** `runtime/web/lms_web.js`, `runtime/web/lms_program.js`.
+
+**Test.** A page that defines the two hooks and sits in an `<iframe sandbox="allow-scripts">`
+with no file next to it runs the game; the folder served by a static server runs it as before.

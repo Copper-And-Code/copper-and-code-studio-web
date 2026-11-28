@@ -118,6 +118,8 @@ export class Simulator {
   private sparing: ReturnType<typeof setTimeout> | undefined;
   /** How many runs found their runtime already loaded: for the tests. */
   warmStarts = 0;
+  /** Of the run under way, on every message of its frame: see onMessage. */
+  private token = '';
 
   constructor(
     private readonly container: HTMLElement,
@@ -142,6 +144,7 @@ export class Simulator {
   async start(start: SimStart): Promise<void> {
     await this.stop();
     this.current = start;
+    this.token = crypto.randomUUID();
     this.setState('starting');
     this.startedAt = performance.now();
     this.decoder = new TextDecoder();
@@ -262,6 +265,7 @@ export class Simulator {
         system: start.system,
         files: start.files,
         capture: start.capture ?? null,
+        token: this.token,
       },
       '*',
     );
@@ -300,11 +304,24 @@ export class Simulator {
   }
 
   private readonly onMessage = (event: MessageEvent): void => {
-    const from = [this.iframe, this.spare].find(
+    const message = event.data as FrameMessage & { token?: string };
+    let from = [this.iframe, this.spare].find(
       (frame) => frame && event.source === frame.contentWindow,
     );
+    // Chromium gives no source to what a page posts while it unloads: the flash and the last
+    // prints of a program that resets itself, since machine.reset() loads the frame again. Left
+    // out, the program started again without what it had just written, and a program that counts
+    // its starts in a file never got past the first. Those messages carry the token of their run.
+    if (
+      !from &&
+      event.source === null &&
+      this.iframe &&
+      this.token &&
+      message?.token === this.token
+    ) {
+      from = this.iframe;
+    }
     if (!from) return;
-    const message = event.data as FrameMessage;
     if (this.options.warm && this.runtime) {
       if (message.type === 'hello' && !this.warmed.has(from)) {
         // its runtime first; the files when there is something to run

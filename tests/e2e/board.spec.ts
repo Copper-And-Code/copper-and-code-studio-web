@@ -265,6 +265,88 @@ test('the board in the Files panel: list, edit a file and save it, rename, delet
   expect(board.files()).toEqual([]);
 });
 
+test('the board in the Files panel: a new folder, a folder renamed with its file open, a download, an upload from the workspace', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const board = await plugBoard(page, { width: 480, height: 480 });
+  board.putFile('/flash/app/main.py', 'print("app")\n');
+  await start(page);
+  await openOnBoard(page);
+  await menu(page, 'Device', 'Connect');
+  await expect(page.getByTestId('board-files-folder')).toHaveText('Board on USB 303a:1001', {
+    timeout: 30_000,
+  });
+  const tree = page.getByTestId('board-files-tree');
+  const dialog = page.locator('lms-dialogs dialog[open]');
+  const text = (path: string) => new TextDecoder().decode(board.file(path) ?? new Uint8Array());
+  await tree.getByRole('treeitem', { name: 'flash' }).click();
+
+  // New Folder…, in the folder of the board that is selected
+  await tree.getByRole('treeitem', { name: 'flash' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'New Folder…' }).click();
+  await dialog.locator('#text').fill('data');
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(tree.getByRole('treeitem', { name: 'data' })).toBeVisible({ timeout: 30_000 });
+
+  // a file of a folder open in a tab, then the folder renamed: the tab follows it
+  await tree.getByRole('treeitem', { name: 'app' }).click();
+  await tree.getByRole('treeitem', { name: 'main.py' }).dblclick();
+  await expect(page.getByTestId('tab-file-1')).toHaveText('main.py');
+  const editor = page.locator('[role="tabpanel"]:not([hidden]) lms-code-editor .cm-content');
+  await expect(editor).toContainText('print("app")');
+  await tree.getByRole('treeitem', { name: 'app' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rename…' }).click();
+  await dialog.locator('#text').fill('game');
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(tree.getByRole('treeitem', { name: 'game' })).toBeVisible({ timeout: 30_000 });
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+Home');
+  await page.keyboard.type('# moved\n');
+  await page.keyboard.press('ControlOrMeta+s');
+  // saved where the file now is, not in a folder "app" made again
+  await expect
+    .poll(() => text('/flash/game/main.py'), { timeout: 30_000 })
+    .toBe('# moved\nprint("app")\n');
+  expect(board.files()).toEqual(['/flash/game/main.py']);
+
+  // Download to the Computer: with no folder in the Files panel, a download of the browser
+  await tree.getByRole('treeitem', { name: 'game' }).click();
+  const downloading = page.waitForEvent('download');
+  await tree.getByRole('treeitem', { name: 'main.py' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Download to the Computer' }).click();
+  expect((await downloading).suggestedFilename()).toBe('main.py');
+  // with a folder of the workspace shown, into that folder, and asked before it replaces
+  await page.evaluate(async () => {
+    const studio = window.lmsStudio.studio;
+    await studio?.stores.get('workspace')?.write('main.py', new TextEncoder().encode('older'));
+    await studio?.stores.get('workspace')?.write('notes.txt', new TextEncoder().encode('notes'));
+    studio?.setFilesFolder({ store: 'workspace', path: '' });
+  });
+  const local = () =>
+    page.evaluate(async () => {
+      const data = await window.lmsStudio.studio?.stores.get('workspace')?.read('main.py');
+      return new TextDecoder().decode(data ?? undefined);
+    });
+  await tree.getByRole('treeitem', { name: 'main.py' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Download to the Computer' }).click();
+  await expect(dialog).toContainText('main.py exists. Replace it?');
+  await dialog.getByRole('button', { name: 'No' }).click();
+  expect(await local()).toBe('older');
+  await tree.getByRole('treeitem', { name: 'main.py' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Download to the Computer' }).click();
+  await dialog.getByRole('button', { name: 'Yes' }).click();
+  await expect.poll(local, { timeout: 30_000 }).toBe('# moved\nprint("app")\n');
+
+  // a file of the workspace, to the folder of the board that is selected
+  await tree.getByRole('treeitem', { name: 'data' }).click();
+  await page.getByTestId('files-tree').getByRole('treeitem', { name: 'notes.txt' }).click({
+    button: 'right',
+  });
+  await page.getByRole('menuitem', { name: 'Upload to /flash/data on the Board' }).click();
+  await expect.poll(() => text('/flash/data/notes.txt'), { timeout: 60_000 }).toBe('notes');
+});
+
 test('Run on the Board: the folder of a program goes to the board, then runs at its prompt', async ({
   page,
 }) => {

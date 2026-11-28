@@ -44,20 +44,22 @@ serves their licence texts in `runtime/licenses/`, as upstream's web build does.
 
 ## Development only (not shipped)
 
-| Component                                                        | Version         | Licence    |
-| ---------------------------------------------------------------- | --------------- | ---------- |
-| Vite                                                             | 8.3.5           | MIT        |
-| TypeScript                                                       | 6.0.3           | Apache-2.0 |
-| Vitest                                                           | 5.0.5           | MIT        |
-| Playwright (`@playwright/test`)                                  | 1.64.1          | Apache-2.0 |
-| axe-core, `@axe-core/playwright` (accessibility checks)          | 4.14.0, 4.14.0  | MPL-2.0    |
-| ESLint, `@eslint/js`                                             | 10.14.0, 10.0.1 | MIT        |
-| typescript-eslint                                                | 8.72.1          | MIT        |
-| Prettier                                                         | 3.9.10          | MIT        |
-| globals                                                          | 17.13.0         | MIT        |
-| `@types/node`                                                    | 26.6.6          | MIT        |
-| `@types/w3c-web-serial`                                          | 1.0.8           | MIT        |
-| lv_font_conv (the package; only its FreeType build ships, above) | 1.5.3           | MIT        |
+| Component                                                               | Version         | Licence           |
+| ----------------------------------------------------------------------- | --------------- | ----------------- |
+| Vite                                                                    | 8.3.5           | MIT               |
+| TypeScript                                                              | 6.0.3           | Apache-2.0        |
+| Vitest                                                                  | 5.0.5           | MIT               |
+| Playwright (`@playwright/test`)                                         | 1.64.1          | Apache-2.0        |
+| axe-core, `@axe-core/playwright` (accessibility checks)                 | 4.14.0, 4.14.0  | MPL-2.0           |
+| ESLint, `@eslint/js`                                                    | 10.14.0, 10.0.1 | MIT               |
+| typescript-eslint                                                       | 8.72.1          | MIT               |
+| Prettier                                                                | 3.9.10          | MIT               |
+| globals                                                                 | 17.13.0         | MIT               |
+| `@types/node`                                                           | 26.6.6          | MIT               |
+| `@types/w3c-web-serial`                                                 | 1.0.8           | MIT               |
+| lv_font_conv (the package; only its FreeType build ships, above)        | 1.5.3           | MIT               |
+| `@vitest/coverage-v8` (which lines the tests run: `pnpm coverage`)      | 5.0.5           | MIT               |
+| v8-to-istanbul, istanbul-lib-coverage (the same, for the browser tests) | 9.3.0, 3.2.2    | ISC, BSD-3-Clause |
 
 ### Test only (Python packages loaded into Pyodide under Node)
 

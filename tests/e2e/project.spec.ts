@@ -145,3 +145,146 @@ test('undo and redo follow the document', async ({ page }) => {
   await menu(page, 'Edit', 'Redo');
   await expect(page.getByTestId('page').first()).toHaveText('Renamed');
 });
+
+test('a project changed or deleted by another program: nothing is written without a choice', async ({
+  page,
+}) => {
+  await start(page);
+  await menu(page, 'File', 'Open Example', 'demo');
+  await menu(page, 'File', 'Save As…');
+  await chooseFolder(page, 'shared', true);
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByTestId('project-file')).toHaveText('Workspace: shared/demo.json');
+  const rename = async (name: string) => {
+    await page.getByTestId('page').first().click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Rename Page' }).click();
+    await dialog(page).locator('#text').fill(name);
+    await dialog(page).getByRole('button', { name: 'OK' }).click();
+    await expect(page.getByTestId('page').first()).toHaveText(name);
+  };
+  /** Another program writes the file: the same project, with its first page renamed. */
+  const outside = (name: string | null) =>
+    page.evaluate(async (name) => {
+      const store = window.lmsStudio.studio?.stores.get('workspace');
+      if (name === null) return store?.remove('shared/demo.json');
+      const data = await store?.read('shared/demo.json');
+      const project = JSON.parse(new TextDecoder().decode(data ?? undefined)) as {
+        pages: { name: string }[];
+      };
+      if (project.pages[0]) project.pages[0].name = name;
+      await store?.write('shared/demo.json', new TextEncoder().encode(JSON.stringify(project)));
+    }, name);
+
+  // changed outside while it has changes here: Save asks, and Cancel writes nothing
+  await rename('Mine');
+  await outside('Theirs');
+  await page.keyboard.press('ControlOrMeta+s');
+  const question = dialog(page);
+  await expect(
+    question.getByRole('heading', { name: 'File changed by another program' }),
+  ).toBeVisible();
+  await expect(question).toContainText(
+    'the unsaved changes made here and the undo history are lost',
+  );
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  expect(await workspaceFile(page, 'shared/demo.json')).toContain('"Theirs"');
+  await expect(page).toHaveTitle('*demo.json — Copper and Code Studio');
+  // Reload takes the other version
+  await page.keyboard.press('ControlOrMeta+s');
+  await question.getByRole('button', { name: 'Reload' }).click();
+  await expect(page.getByTestId('page').first()).toHaveText('Theirs');
+  await expect(page).toHaveTitle('demo.json — Copper and Code Studio');
+  // again, and Overwrite keeps the version here
+  await rename('Mine again');
+  await outside('Theirs again');
+  await page.keyboard.press('ControlOrMeta+s');
+  await question.getByRole('button', { name: 'Overwrite' }).click();
+  await expect(page).toHaveTitle('demo.json — Copper and Code Studio');
+  expect(await workspaceFile(page, 'shared/demo.json')).toContain('"Mine again"');
+
+  // deleted outside: Recreate writes it where it was
+  await rename('Still here');
+  await outside(null);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect(
+    question.getByRole('heading', { name: 'File deleted by another program' }),
+  ).toBeVisible();
+  await question.getByRole('button', { name: 'Recreate the file' }).click();
+  await expect(page).toHaveTitle('demo.json — Copper and Code Studio');
+  expect(await workspaceFile(page, 'shared/demo.json')).toContain('"Still here"');
+
+  // Save As over another file asks first; No leaves both as they are
+  await page.evaluate(async () => {
+    const store = window.lmsStudio.studio?.stores.get('workspace');
+    await store?.write('shared/other.json', new TextEncoder().encode('{"kept": true}'));
+  });
+  await menu(page, 'File', 'Save As…');
+  await dialog(page).locator('#name').fill('other.json');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog(page)).toContainText(
+    'other.json already exists. Replace it with this project?',
+  );
+  await dialog(page).getByRole('button', { name: 'No' }).click();
+  expect(await workspaceFile(page, 'shared/other.json')).toBe('{"kept": true}');
+  await expect(page.getByTestId('project-file')).toHaveText('Workspace: shared/demo.json');
+});
+
+test('a folder made in the Files panel, a file of the PC imported, the project file exported', async ({
+  page,
+}) => {
+  await start(page);
+  // a project not saved yet has no file to export
+  await menu(page, 'File', 'Export Project File');
+  await expect(dialog(page)).toContainText('Save the project first.');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+
+  // New Folder…, in the folder the Files panel shows
+  await page.evaluate(() =>
+    window.lmsStudio.studio?.setFilesFolder({ store: 'workspace', path: '' }),
+  );
+  const tree = page.locator('lms-files-panel .tree');
+  await tree.click({ button: 'right', position: { x: 20, y: 20 } });
+  await page.getByRole('menuitem', { name: 'New Folder…' }).click();
+  await dialog(page).locator('#text').fill('assets');
+  await dialog(page).getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByRole('treeitem', { name: /assets/ })).toBeVisible();
+
+  // Import into the Workspace…: one file, where the chooser says
+  const importFile = async (text: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await menu(page, 'File', 'Import into the Workspace…');
+    await (
+      await chooser
+    ).setFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from(text) });
+    await expect(
+      dialog(page).getByRole('heading', { name: 'Import into the Workspace' }),
+    ).toBeVisible();
+    await expect(dialog(page).locator('#name')).toHaveValue('notes.txt');
+    await dialog(page).getByRole('button', { name: 'Import', exact: true }).click();
+  };
+  await importFile('first');
+  await expect(page.locator('footer')).toContainText('Imported: notes.txt');
+  expect(await workspaceFile(page, 'notes.txt')).toBe('first');
+  // the same name again: asked before it is replaced
+  await importFile('second');
+  await expect(dialog(page)).toContainText('notes.txt already exists. Replace it?');
+  await dialog(page).getByRole('button', { name: 'No' }).click();
+  expect(await workspaceFile(page, 'notes.txt')).toBe('first');
+  await importFile('second');
+  await dialog(page).getByRole('button', { name: 'Yes' }).click();
+  await expect.poll(() => workspaceFile(page, 'notes.txt')).toBe('second');
+
+  // saved, the project file is what Export Project File downloads
+  await menu(page, 'File', 'Open Example', 'demo');
+  await menu(page, 'File', 'Save As…');
+  await chooseFolder(page, 'assets');
+  await dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByTestId('project-file')).toHaveText('Workspace: assets/demo.json');
+  const exported = page.waitForEvent('download');
+  await menu(page, 'File', 'Export Project File');
+  const file = await exported;
+  expect(file.suggestedFilename()).toBe('demo.json');
+  expect(readFileSync(await file.path(), 'utf8')).toBe(
+    await workspaceFile(page, 'assets/demo.json'),
+  );
+});
