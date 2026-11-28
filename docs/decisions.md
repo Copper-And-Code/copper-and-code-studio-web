@@ -911,3 +911,17 @@ IDE's origin. See the next section.
 - **Fewer of upstream's tests are left out**: none of `cac_settings` (four were), and of the FTP
   server's file only the four that open a socket, since its new test of a start without sockets
   runs in Pyodide. 837 pass, 6 more than at `v0.9.1`.
+
+## The first tag and release (2026-11-29)
+
+- **The web takes the number of the upstream tag it carries**: `v0.9.2` is the IDE in the browser
+  with the Python core of Copper and Code Studio 0.9.2. One number says which desktop release a
+  deploy of the site matches; a change of the web alone between two upstream tags has no number
+  of its own yet.
+- **A pushed tag `v*` deploys the site, and a manual run of `pages.yml` still does.** The
+  workflow had the tag trigger from the start, but the `github-pages` environment that GitHub
+  makes lets only the default branch deploy, and no tag had been pushed before: the first run of
+  a tag built the site and was refused. The environment now has a rule for the tags `v*`. Both
+  ways are the owner's to ask for.
+- **The release has no files**: the site is what is released, and the notes say what is there,
+  what is new and what the limits are, with `docs/status.md` for the rest.
