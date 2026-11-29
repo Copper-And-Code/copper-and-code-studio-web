@@ -7,6 +7,7 @@ import { tr } from '../i18n/tr.ts';
 import type { Settings } from '../storage/settings.ts';
 import { pickFiles } from '../storage/download.ts';
 import type { Dialogs } from '../ui/dialogs.ts';
+import { type FlashReport, runFlash } from './flash-report.ts';
 
 /** What the dialog asks for. */
 export interface FlashChoice {
@@ -17,12 +18,7 @@ export interface FlashChoice {
   baud: number;
 }
 
-/** What the flashing reports while it runs. */
-export interface FlashReport {
-  line(text: string): void;
-  /** Bytes written of the file, of its whole size. */
-  progress(written: number, total: number): void;
-}
+export type { FlashReport } from './flash-report.ts';
 
 /** Writes a firmware through a port: esptool-js, or a fake in the tests. */
 export type Flasher = (port: SerialPort, choice: FlashChoice, report: FlashReport) => Promise<void>;
@@ -209,86 +205,8 @@ export async function flashEsp32(hooks: Hooks): Promise<boolean> {
     null,
   );
   if (!chosen) return false;
-  return run(dialogs, hooks.flasher, chosen.port, chosen.choice);
-}
-
-/** The writing, in a dialog that stays until it ends: a log and a bar, then Close. */
-async function run(
-  dialogs: Dialogs,
-  flasher: Flasher,
-  port: SerialPort,
-  choice: FlashChoice,
-): Promise<boolean> {
-  const lines: string[] = [];
-  let written = 0;
-  let total = choice.data.length;
-  let state: 'running' | 'done' | 'failed' = 'running';
-  const report: FlashReport = {
-    line: (text) => {
-      lines.push(text.replace(/\s+$/, ''));
-      if (lines.length > 400) lines.splice(0, lines.length - 400);
-      dialogs.refresh();
-    },
-    progress: (done, size) => {
-      written = done;
-      total = size;
-      dialogs.refresh();
-    },
-  };
-  const finished = flasher(port, choice, report).then(
-    () => {
-      state = 'done';
-      report.line(tr('The firmware is written; the board starts again.'));
-    },
-    (error: unknown) => {
-      state = 'failed';
-      report.line(
-        tr('The firmware was not written: {error}', {
-          error: error instanceof Error ? error.message : String(error),
-        }),
-      );
-    },
+  const { port, choice } = chosen;
+  return runFlash(dialogs, tr('Flash ESP32 Firmware'), choice.name, choice.data.length, (report) =>
+    hooks.flasher(port, choice, report),
   );
-  const shown = dialogs.custom<boolean>(
-    tr('Flash ESP32 Firmware'),
-    (finish) => html`
-      <p data-testid="esp-flash-state">
-        ${
-          state === 'running'
-            ? tr('Writing {name}…', { name: choice.name })
-            : state === 'done'
-              ? tr('Done.')
-              : tr('Failed.')
-        }
-      </p>
-      <progress
-        data-testid="esp-flash-progress"
-        max=${total || 1}
-        .value=${written}
-        style="width: 100%"
-      ></progress>
-      <pre
-        data-testid="esp-flash-log"
-        style="max-height: 16rem; overflow: auto; white-space: pre-wrap; font-size: 0.85em"
-      >
-${lines.join('\n')}</pre>
-      <div class="buttons">
-        <button
-          type="button"
-          class="primary"
-          ?disabled=${state === 'running'}
-          @click=${() => finish(state === 'done')}
-        >
-          ${tr('Close')}
-        </button>
-      </div>
-    `,
-    false,
-    false,
-    // Escape does not close it while the port is in use
-    () => state !== 'running',
-  );
-  await finished;
-  dialogs.refresh();
-  return shown;
 }

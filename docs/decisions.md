@@ -969,3 +969,22 @@ not proposed upstream for now; the ESP32 comes first, the STM32 after.
   question. Escape does not close the dialog while the port is in use.
 - **Any browser with Web Serial**: the menu asks only for `navigator.serial`, not for JSPI as the
   board does; recent Firefox has Web Serial too. Without it, a notice.
+
+## Tools → Flash STM32 Firmware (2026-11-29)
+
+- **The USB bootloader first**: every STM32 with USB has ST's DFU bootloader in its system
+  memory (0483:df11, DfuSe). The boards reached on their own USB (STM32H7_CORE V1.0,
+  DEV190806042, FK743M5-XIH6) can be written so; the V1.3, on a CH340 at its UART, would need the
+  serial bootloader and BOOT0, which is not offered yet.
+- **Flipper's WebDFU, the `dfu` package 0.1.5** (MIT, with `nanoevents`): devanlai's webdfu,
+  which implements dfu-util's DfuSe writing, in TypeScript. It has had no release since 2021;
+  what it does is small and the protocol does not move. It is imported when first used.
+- **One image**: after it writes, the package always tells the bootloader to leave for the
+  firmware, so a file of several parts is written as one image from its first address, the gaps
+  filled with 0xFF as erased flash reads (up to 1 MB of gap; more is refused). The release's
+  `.dfu` files have one element at `0x08000000`.
+- **The device going away after the writing is not a failure**: the bootloader starts the
+  firmware as soon as it has it, and the last status is then asked of a device that is gone, as
+  dfu-util also reports.
+- **What the browser needs is said in the dialog**: a udev rule on Linux (dfu-util's package
+  installs `60-dfu-util.rules` with `uaccess` for 0483:df11), the WinUSB driver on Windows.

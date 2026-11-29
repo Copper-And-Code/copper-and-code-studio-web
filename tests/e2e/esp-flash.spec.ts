@@ -79,16 +79,16 @@ test('Flash ESP32 Firmware: a file of the PC written at its address, with a repo
   await dialog.getByLabel('Speed').selectOption('921600');
   await dialog.getByRole('button', { name: 'Flash', exact: true }).click();
 
-  await expect(dialog.getByTestId('esp-flash-state')).toHaveText(`Writing ${firmware.name}…`);
-  await expect(dialog.getByTestId('esp-flash-log')).toContainText('Chip: ESP32-S3');
-  await expect(dialog.getByTestId('esp-flash-progress')).toHaveJSProperty('value', 2048);
+  await expect(dialog.getByTestId('flash-state')).toHaveText(`Writing ${firmware.name}…`);
+  await expect(dialog.getByTestId('flash-log')).toContainText('Chip: ESP32-S3');
+  await expect(dialog.getByTestId('flash-progress')).toHaveJSProperty('value', 2048);
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeDisabled();
   // Escape does not close it while the port is in use
   await page.keyboard.press('Escape');
-  await expect(dialog.getByTestId('esp-flash-state')).toBeVisible();
+  await expect(dialog.getByTestId('flash-state')).toBeVisible();
   await page.evaluate(() => (window as unknown as { release: () => void }).release());
-  await expect(dialog.getByTestId('esp-flash-state')).toHaveText('Done.');
-  await expect(dialog.getByTestId('esp-flash-log')).toContainText(
+  await expect(dialog.getByTestId('flash-state')).toHaveText('Done.');
+  await expect(dialog.getByTestId('flash-log')).toContainText(
     'The firmware is written; the board starts again.',
   );
   await dialog.getByRole('button', { name: 'Close' }).click();
@@ -114,8 +114,8 @@ test('Flash ESP32 Firmware: a failure is said, and the dialog can be closed', as
   await dialog.getByLabel(/Erase the whole flash first/).uncheck();
   await dialog.getByRole('button', { name: 'Flash', exact: true }).click();
   await page.evaluate(() => (window as unknown as { release: () => void }).release());
-  await expect(dialog.getByTestId('esp-flash-state')).toHaveText('Failed.');
-  await expect(dialog.getByTestId('esp-flash-log')).toContainText(
+  await expect(dialog.getByTestId('flash-state')).toHaveText('Failed.');
+  await expect(dialog.getByTestId('flash-log')).toContainText(
     'The firmware was not written: Failed to connect with the device',
   );
   await page.keyboard.press('Escape');

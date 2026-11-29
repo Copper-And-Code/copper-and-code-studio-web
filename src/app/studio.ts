@@ -14,6 +14,7 @@ import { canOpenFolders, pickFolder, savedFolders } from '../storage/folders.ts'
 import { openConfig, openWorkspace } from '../storage/handle-store.ts';
 import { ConfigSync, manageBlocks, manageProfiles } from './managers.ts';
 import { type Flasher, esptoolFlasher, flashEsp32 } from './esp-flash.ts';
+import { type DfuFlasher, flashStm32, webDfuFlasher } from './stm32-flash.ts';
 import { BudgetMonitor, type BudgetText, type Limits } from './budget.ts';
 import { FontConverter, GENERATING } from '../fonts/fonts.ts';
 import { MemoryStore } from '../storage/memory-store.ts';
@@ -358,6 +359,22 @@ export class Studio {
       connected: () => device?.connected ?? false,
       disconnect: async () => device?.disconnect(),
       flasher: this.espFlasher,
+    });
+  }
+
+  /** Tools → Flash STM32 Firmware…'s writer: the `dfu` package; the tests put a fake in its place. */
+  dfuFlasher: DfuFlasher = webDfuFlasher;
+
+  /** Tools → Flash STM32 Firmware… (src/app/stm32-flash.ts): only on the web. */
+  async flashStm32(): Promise<boolean> {
+    const device = this.device;
+    return flashStm32({
+      dialogs: this.dialogs,
+      settings: this.settings,
+      usb: typeof navigator !== 'undefined' && 'usb' in navigator ? navigator.usb : null,
+      connected: () => device?.connected ?? false,
+      disconnect: async () => device?.disconnect(),
+      flasher: this.dfuFlasher,
     });
   }
 
@@ -1512,6 +1529,12 @@ export class Studio {
             id: 'flash-esp32',
             disabled: this.device?.busy ?? false,
             action: () => void this.flashEsp32(),
+          },
+          {
+            label: tr('Flash STM32 Firmware…'),
+            id: 'flash-stm32',
+            disabled: this.device?.busy ?? false,
+            action: () => void this.flashStm32(),
           },
         ],
       },
