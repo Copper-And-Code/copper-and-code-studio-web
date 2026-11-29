@@ -8,6 +8,7 @@ import xtermCss from '@xterm/xterm/css/xterm.css?inline';
 import { LitElement, css, html, nothing, unsafeCSS } from 'lit';
 import { tr } from '../i18n/tr.ts';
 import { openTerminal } from './terminal.ts';
+import { TEXT_SIZE_EVENT, codeFontPixels } from './text-size.ts';
 
 export class DeviceConsole extends LitElement {
   static override properties = {
@@ -22,6 +23,7 @@ export class DeviceConsole extends LitElement {
   private terminal: Terminal | null = null;
   private fit: FitAddon | null = null;
   private observer: ResizeObserver | null = null;
+  private textSize: (() => void) | null = null;
   private written = '';
   private column = 0;
   /** focusTerminal() asked before the terminal was there. */
@@ -71,7 +73,7 @@ export class DeviceConsole extends LitElement {
     void openTerminal(host, {
       convertEol: true, // a lone LF becomes CR LF, as on a serial terminal
       cursorBlink: !captureOptions.enabled,
-      fontSize: 13,
+      fontSize: codeFontPixels(),
       scrollback: 5000,
       theme: { background: '#000000' },
     }).then(
@@ -93,11 +95,19 @@ export class DeviceConsole extends LitElement {
       if (host.offsetParent !== null) this.fit?.fit();
     });
     this.observer.observe(host);
+    // Settings → Text Size: the terminal's cells, measured again
+    this.textSize = () => {
+      if (!this.terminal) return;
+      this.terminal.options.fontSize = codeFontPixels();
+      if (host.offsetParent !== null) this.fit?.fit();
+    };
+    window.addEventListener(TEXT_SIZE_EVENT, this.textSize);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.observer?.disconnect();
+    if (this.textSize) window.removeEventListener(TEXT_SIZE_EVENT, this.textSize);
   }
 
   private feed(text: string): void {

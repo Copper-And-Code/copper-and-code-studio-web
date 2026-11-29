@@ -51,6 +51,7 @@ import {
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { LitElement, css, html } from 'lit';
+import { setTextSizes, textSizes } from './text-size.ts';
 
 /**
  * ui/code/highlighter.py with ui/theme.py's CodeColors: keywords, strings, comments, numbers and
@@ -192,7 +193,8 @@ export class CodeEditor extends LitElement {
     }
     .cm-editor {
       height: 100%;
-      font-size: 13px;
+      /* Settings → Text Size (src/ui/text-size.ts) */
+      font-size: var(--lms-code-font-size, 13px);
     }
     .cm-editor.cm-focused {
       outline: 2px solid var(--accent);
@@ -229,6 +231,32 @@ export class CodeEditor extends LitElement {
       root: this.renderRoot as ShadowRoot,
       state: this.state(this.pendingText),
     });
+    // not passive: Ctrl+wheel would otherwise zoom the whole page
+    host.addEventListener('wheel', (event) => this.wheel(event), { passive: false });
+  }
+
+  /** Wheel deltas not yet a step of Ctrl+wheel: a touchpad sends many small ones. */
+  private wheeled = 0;
+
+  /**
+   * editor.py wheelEvent: Ctrl+wheel changes the size of the code, as in most editors; it is
+   * kept in Settings → Text Size. A step is a notch of a mouse wheel.
+   */
+  private wheel(event: WheelEvent): void {
+    if (!event.ctrlKey) return;
+    event.preventDefault();
+    const notch =
+      event.deltaMode === WheelEvent.DOM_DELTA_PIXEL
+        ? 100
+        : event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? 3
+          : 1;
+    this.wheeled += event.deltaY;
+    const steps = Math.trunc(this.wheeled / notch);
+    if (!steps) return;
+    this.wheeled -= steps * notch;
+    // the wheel away from one makes the text larger, as a wheel up does
+    setTextSizes({ code: textSizes().code - steps });
   }
 
   private state(text: string): EditorState {

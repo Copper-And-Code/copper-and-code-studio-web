@@ -90,5 +90,6 @@
   "Connect to Demo Board": "Connetti alla scheda dimostrativa",
   "A simulated board, not hardware: it runs what the IDE uploads, with the same MicroPython as the simulator, and behaves as the board of the project.": "Una scheda simulata, non hardware: esegue ciò che l'IDE carica, con lo stesso MicroPython del simulatore, e si comporta come la scheda del progetto.",
   "Source code": "Codice sorgente",
-  "Third-party software": "Software di terze parti"
+  "Third-party software": "Software di terze parti",
+  "Code: the code editors and the terminals; Ctrl+wheel in an editor changes it too. Interface: menus, panels and dialogs. Both change at once. The canvas of the designer keeps the fonts of the project.": "Codice: gli editor del codice e i terminali; in un editor lo cambia anche Ctrl+rotella. Interfaccia: menu, pannelli e dialoghi. Entrambe cambiano subito. Il canvas del designer mantiene i font del progetto."
 }

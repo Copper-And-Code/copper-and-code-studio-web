@@ -925,3 +925,25 @@ IDE's origin. See the next section.
   ways are the owner's to ask for.
 - **The release has no files**: the site is what is released, and the notes say what is there,
   what is new and what the limits are, with `docs/status.md` for the rest.
+
+## Settings → Text Size (2026-11-29)
+
+Upstream v0.9.3 added Settings → Text Size… (`ui/fonts.py`, `ui/text_size.py`); the web has it
+in `src/ui/text-size.ts`, with the submodule at v0.9.3. The runtime and mpy-cross of v0.9.3 are
+the same bytes as v0.9.2's: only the tag, the names and the addresses changed in
+`runtime.lock.json`, and of the fixtures only the version. Its one new test file,
+`tests/test_text_size.py`, imports PySide6 and is excluded as the other Qt ones.
+
+- **The same keys, ranges and defaults**: `fonts/codeSize`, 8 to 24 points, 10 by default;
+  `fonts/interfacePercent`, 90% to 150%, 100 by default. Ctrl+wheel in an editor changes the
+  code size too, a mouse notch a step; the page is not zoomed. The canvas of the designer keeps
+  the fonts of the project.
+- **The code size in pixels is 4/3 of the points, rounded**: 10 pt is 13 px, the size the
+  editors and terminals had before, and xterm.js's cells stay whole pixels. The signature line
+  under the editor takes it too, as on the desktop (it was the interface's 14 px).
+- **The interface size applies at once, not from the next start**: the desktop waits because
+  Qt's widgets do not all follow a new application font; a page follows the font size of its
+  root, where nearly every size of the IDE is in `rem` or `em`. The note in the dialog says so,
+  and is a text of the web's own (`it-web.json`).
+- **Out of range**: the browser refuses the value and the dialog stays, where a QSpinBox would
+  not take it; what is kept is clamped as `fonts.py` does.

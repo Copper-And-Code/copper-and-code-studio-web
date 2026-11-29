@@ -5,9 +5,12 @@ import { PythonBridge } from './py/bridge.ts';
 import { language } from './i18n/tr.ts';
 import { registerApp } from './pwa/pwa.ts';
 import { Settings } from './storage/settings.ts';
+import { installTextSizes } from './ui/text-size.ts';
 import './ui/app-shell.ts';
 
 document.documentElement.lang = language();
+// Settings → Text Size, before the first paint
+installTextSizes();
 if (captureOptions.enabled) applyCaptureLook();
 
 // The UI starts at once; Python loads in its worker meanwhile.

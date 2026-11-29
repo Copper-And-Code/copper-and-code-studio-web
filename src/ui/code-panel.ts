@@ -80,6 +80,8 @@ export class CodePanel extends LitElement {
     }
     .signature {
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      /* the code size of Settings → Text Size, as the editor's */
+      font-size: var(--lms-code-font-size, 13px);
       background: var(--bg);
       padding: 4px 6px;
       border-radius: 4px;

@@ -30,6 +30,16 @@ import {
 } from '../storage/store.ts';
 import { exportZip, importZip, readZip } from '../storage/zip.ts';
 import type { Dialogs } from '../ui/dialogs.ts';
+import {
+  CODE_DEFAULT,
+  CODE_MAX,
+  CODE_MIN,
+  INTERFACE_DEFAULT,
+  INTERFACE_MAX,
+  INTERFACE_MIN,
+  setTextSizes,
+  textSizes,
+} from '../ui/text-size.ts';
 import type { Menu, MenuItem } from '../ui/menu-bar.ts';
 import type { TreeKey } from '../ui/project-tree.ts';
 import type { DocState } from '../project/session.ts';
@@ -332,6 +342,47 @@ export class Studio {
   /** Device → Manage Board Profiles…. */
   async manageProfiles(): Promise<void> {
     if (this.config) await manageProfiles(this.python, this.dialogs, this.config);
+  }
+
+  /** Settings → Text Size…: ui/text_size.py TextSizeDialog; both sizes apply at once. */
+  async chooseTextSize(): Promise<void> {
+    const sizes = textSizes();
+    const chosen = await this.dialogs.form(
+      tr('Text Size'),
+      [
+        {
+          kind: 'number',
+          name: 'code',
+          label: tr('Code'),
+          min: CODE_MIN,
+          max: CODE_MAX,
+          value: sizes.code,
+          suffix: 'pt',
+        },
+        {
+          kind: 'number',
+          name: 'interface',
+          label: tr('Interface'),
+          min: INTERFACE_MIN,
+          max: INTERFACE_MAX,
+          value: sizes.interface,
+          suffix: '%',
+          step: 10,
+        },
+        {
+          kind: 'note',
+          text: tr(
+            'Code: the code editors and the terminals; Ctrl+wheel in an editor changes it too. Interface: menus, panels and dialogs. Both change at once. The canvas of the designer keeps the fonts of the project.',
+          ),
+        },
+      ],
+      tr('Apply'),
+      {
+        label: tr('Defaults'),
+        values: { code: CODE_DEFAULT, interface: INTERFACE_DEFAULT },
+      },
+    );
+    if (chosen) setTextSizes({ code: Number(chosen.code), interface: Number(chosen.interface) });
   }
 
   /** Settings → Manage Blocks…: then MainWindow._blocks_changed, everything reads them again. */
@@ -1444,6 +1495,11 @@ export class Studio {
             id: 'blocks',
             disabled: !ready,
             action: () => void this.manageBlocks(),
+          },
+          {
+            label: tr('Text Size…'),
+            id: 'text-size',
+            action: () => void this.chooseTextSize(),
           },
           {
             label: tr('Language'),

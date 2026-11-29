@@ -36,7 +36,18 @@ export interface ChooseOptions {
 /** A field of a form dialog: a line of text, a number, one of several choices. */
 export type FormField =
   | { kind: 'note'; text: string }
-  | { kind: 'number'; name: string; label: string; min: number; max: number; value: number }
+  | {
+      kind: 'number';
+      name: string;
+      label: string;
+      min: number;
+      max: number;
+      value: number;
+      /** A QSpinBox's suffix: the unit after the field (" pt", " %"). */
+      suffix?: string;
+      /** A QSpinBox's singleStep: what the arrows add. */
+      step?: number;
+    }
   | {
       kind: 'radio';
       name: string;
@@ -63,6 +74,8 @@ type Request =
       fields: FormField[];
       values: FormValues;
       okLabel: string;
+      /** QDialogButtonBox.RestoreDefaults: a button that puts these values in the fields. */
+      defaults?: { label: string; values: FormValues };
       resolve: (value: FormValues | null) => void;
     }
   | {
@@ -211,6 +224,13 @@ export class Dialogs extends LitElement {
       flex: 1;
       min-width: 0;
     }
+    .suffix {
+      color: var(--muted);
+    }
+    /* RestoreDefaults: on the left of the box, apart from OK and Cancel */
+    .buttons .defaults {
+      margin-right: auto;
+    }
     fieldset {
       border: none;
       margin: 8px 0;
@@ -316,11 +336,16 @@ export class Dialogs extends LitElement {
   }
 
   /** A dialog of fields with OK and Cancel, as the desktop's QDialogs with a form; null is Cancel. */
-  form(title: string, fields: FormField[], okLabel = tr('OK')): Promise<FormValues | null> {
+  form(
+    title: string,
+    fields: FormField[],
+    okLabel = tr('OK'),
+    defaults?: { label: string; values: FormValues },
+  ): Promise<FormValues | null> {
     const values: FormValues = {};
     for (const field of fields) if (field.kind !== 'note') values[field.name] = field.value;
     return new Promise((resolve) =>
-      this.push({ kind: 'form', title, fields, values, okLabel, resolve }),
+      this.push({ kind: 'form', title, fields, values, okLabel, defaults, resolve }),
     );
   }
 
@@ -744,11 +769,11 @@ export class Dialogs extends LitElement {
                 type="number"
                 min=${field.min}
                 max=${field.max}
-                step="1"
+                step=${field.step ?? 1}
                 ?autofocus=${autofocus()}
                 .value=${String(values[field.name])}
                 @input=${(e: Event) => (values[field.name] = (e.target as HTMLInputElement).value)}
-              />
+              />${field.suffix ? html`<span class="suffix">${field.suffix}</span>` : nothing}
             </div>`;
           }
           return html`<fieldset>
@@ -773,6 +798,21 @@ export class Dialogs extends LitElement {
           </fieldset>`;
         })}
         <div class="buttons">
+          ${
+            request.defaults
+              ? html`<button
+                  type="button"
+                  class="defaults"
+                  data-testid="form-defaults"
+                  @click=${() => {
+                    Object.assign(values, request.defaults?.values);
+                    this.requestUpdate();
+                  }}
+                >
+                  ${request.defaults.label}
+                </button>`
+              : nothing
+          }
           <button type="button" @click=${() => this.finish(null)}>${tr('Cancel')}</button>
           <button type="submit" class="primary">${request.okLabel}</button>
         </div>

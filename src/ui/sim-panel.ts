@@ -7,6 +7,7 @@ import xtermCss from '@xterm/xterm/css/xterm.css?inline';
 import { LitElement, css, html, unsafeCSS } from 'lit';
 import { tr } from '../i18n/tr.ts';
 import { openTerminal } from './terminal.ts';
+import { TEXT_SIZE_EVENT, codeFontPixels } from './text-size.ts';
 
 export class SimPanel extends LitElement {
   static override properties = {
@@ -21,6 +22,7 @@ export class SimPanel extends LitElement {
   private terminal: Terminal | null = null;
   private fit: FitAddon | null = null;
   private observer: ResizeObserver | null = null;
+  private textSize: (() => void) | null = null;
   private written = '';
   /** focusTerminal() asked before the terminal was there. */
   private wantsFocus = false;
@@ -84,7 +86,7 @@ export class SimPanel extends LitElement {
     void openTerminal(host, {
       convertEol: true, // a board's print ends lines with LF; the desktop terminal adds the CR
       cursorBlink: !captureOptions.enabled,
-      fontSize: 13,
+      fontSize: codeFontPixels(),
       scrollback: 2000,
       theme: { background: '#000000' },
     }).then(
@@ -103,6 +105,13 @@ export class SimPanel extends LitElement {
       if (this.program) this.fit?.fit();
     });
     this.observer.observe(host);
+    // Settings → Text Size: the terminal's cells, measured again
+    this.textSize = () => {
+      if (!this.terminal) return;
+      this.terminal.options.fontSize = codeFontPixels();
+      if (this.program) this.fit?.fit();
+    };
+    window.addEventListener(TEXT_SIZE_EVENT, this.textSize);
   }
 
   override updated(changed: Map<PropertyKey, unknown>): void {
@@ -114,6 +123,7 @@ export class SimPanel extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.observer?.disconnect();
+    if (this.textSize) window.removeEventListener(TEXT_SIZE_EVENT, this.textSize);
   }
 
   write(text: string): void {
