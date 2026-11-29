@@ -947,3 +947,25 @@ the same bytes as v0.9.2's: only the tag, the names and the addresses changed in
   and is a text of the web's own (`it-web.json`).
 - **Out of range**: the browser refuses the value and the dialog stays, where a QSpinBox would
   not take it; what is kept is clamped as `fonts.py` does.
+
+## Tools → Flash ESP32 Firmware (2026-11-29)
+
+The owner asked for a Tools menu that writes the firmware of the boards, in the web first and
+not proposed upstream for now; the ESP32 comes first, the STM32 after.
+
+- **esptool-js 0.7.1**, Espressif's esptool in JavaScript over Web Serial (Apache-2.0, with
+  `pako` and `atob-lite`): it does what upstream's `tools/esp32_kit/README.md` asks of
+  `esptool write-flash`, and is what Espressif's own ESP Tool page, which that README names,
+  runs. It is imported when the tool is first used, in chunks of its own: the IDE's first script
+  only holds the `import()`.
+- **The firmware comes from the PC**: a `.bin` the user downloaded. The site does not fetch it
+  from a release, which GitHub does not let another site's page read, nor carries one.
+- **One file at one address**, as the kit's firmware (`0x0`), with "erase the whole flash first"
+  checked by default as the kit's README does; flash mode, frequency and size are kept as in the
+  image (`keep`). Several files at several addresses (a bootloader, a partition table and an app
+  apart) are not offered yet.
+- **The port is chosen in the browser's chooser each time**, in the click of Flash, as Web Serial
+  asks; the board connected in the IDE holds its port, so it is disconnected first, after a
+  question. Escape does not close the dialog while the port is in use.
+- **Any browser with Web Serial**: the menu asks only for `navigator.serial`, not for JSPI as the
+  board does; recent Firefox has Web Serial too. Without it, a notice.

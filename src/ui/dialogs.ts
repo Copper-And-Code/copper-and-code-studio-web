@@ -66,6 +66,8 @@ type Request =
       body: (finish: (value: unknown) => void) => unknown;
       cancel: unknown;
       wide: boolean;
+      /** False while Escape must not close it (a firmware being written). */
+      cancellable?: () => boolean;
       resolve: (value: unknown) => void;
     }
   | {
@@ -358,6 +360,7 @@ export class Dialogs extends LitElement {
     body: (finish: (value: T) => void) => unknown,
     cancel: T,
     wide = false,
+    cancellable?: () => boolean,
   ): Promise<T> {
     return new Promise<T>((resolve) =>
       this.push({
@@ -366,6 +369,7 @@ export class Dialogs extends LitElement {
         body: body as (finish: (value: unknown) => void) => unknown,
         cancel,
         wide,
+        cancellable,
         resolve: resolve as (value: unknown) => void,
       }),
     );
@@ -876,6 +880,7 @@ export class Dialogs extends LitElement {
       aria-labelledby="dialog-title"
       @cancel=${(e: Event) => {
         e.preventDefault();
+        if (request?.kind === 'custom' && request.cancellable && !request.cancellable()) return;
         this.finish(this.cancelValue());
       }}
     >

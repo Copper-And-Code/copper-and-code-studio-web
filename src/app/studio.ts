@@ -13,6 +13,7 @@ import { ExamplesStore } from '../storage/examples-store.ts';
 import { canOpenFolders, pickFolder, savedFolders } from '../storage/folders.ts';
 import { openConfig, openWorkspace } from '../storage/handle-store.ts';
 import { ConfigSync, manageBlocks, manageProfiles } from './managers.ts';
+import { type Flasher, esptoolFlasher, flashEsp32 } from './esp-flash.ts';
 import { BudgetMonitor, type BudgetText, type Limits } from './budget.ts';
 import { FontConverter, GENERATING } from '../fonts/fonts.ts';
 import { MemoryStore } from '../storage/memory-store.ts';
@@ -342,6 +343,22 @@ export class Studio {
   /** Device → Manage Board Profiles…. */
   async manageProfiles(): Promise<void> {
     if (this.config) await manageProfiles(this.python, this.dialogs, this.config);
+  }
+
+  /** Tools → Flash ESP32 Firmware…'s writer: esptool-js; the tests put a fake in its place. */
+  espFlasher: Flasher = esptoolFlasher;
+
+  /** Tools → Flash ESP32 Firmware… (src/app/esp-flash.ts): only on the web. */
+  async flashEsp32(): Promise<boolean> {
+    const device = this.device;
+    return flashEsp32({
+      dialogs: this.dialogs,
+      settings: this.settings,
+      serial: typeof navigator !== 'undefined' && 'serial' in navigator ? navigator.serial : null,
+      connected: () => device?.connected ?? false,
+      disconnect: async () => device?.disconnect(),
+      flasher: this.espFlasher,
+    });
   }
 
   /** Settings → Text Size…: ui/text_size.py TextSizeDialog; both sizes apply at once. */
@@ -1487,6 +1504,17 @@ export class Studio {
         ],
       },
       ...(this.designer && this.device ? [this.runOnMenu(this.designer, this.device, ready)] : []),
+      {
+        label: tr('Tools'),
+        items: () => [
+          {
+            label: tr('Flash ESP32 Firmware…'),
+            id: 'flash-esp32',
+            disabled: this.device?.busy ?? false,
+            action: () => void this.flashEsp32(),
+          },
+        ],
+      },
       {
         label: tr('Settings'),
         items: () => [
