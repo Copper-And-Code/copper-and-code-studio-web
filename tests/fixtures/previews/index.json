@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.3",
+  "upstreamVersion": "0.9.4",
   "projects": {
     "block-drop": {
       "width": 480,
@@ -180,6 +180,16 @@
         {
           "page": "Server",
           "file": "ftp-server/Server.png"
+        }
+      ]
+    },
+    "ha-panel": {
+      "width": 480,
+      "height": 480,
+      "pages": [
+        {
+          "page": "Panel",
+          "file": "ha-panel/Panel.png"
         }
       ]
     },

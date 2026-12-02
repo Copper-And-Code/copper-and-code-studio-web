@@ -351,3 +351,18 @@ with no file next to it runs the game; the folder served by a static server runs
 The frame of the web IDE's preview offers both and no longer answers `fetch` nor rewrites the
 folder's modules (`src/web/frame.js`); a game and a program run in it on 3 engines
 (`tests/e2e/web.spec.ts`).
+
+## 17. `@needs_runtime` on a test of the HA Panel
+
+**What.** `tests/test_ha_panel.py::test_a_tab_with_nothing_to_show_is_hidden` runs the app in
+the native runtime (`play(..., project_dir=tmp_path)`), but has no `@needs_runtime` mark, which
+the other tests of the file that do so have.
+
+**Why.** Where the runtime is not built (the web IDE runs upstream's tests in Pyodide, and a clone
+without `runtime/out`), the test fails with `runtime_path()` missing instead of being skipped.
+The web IDE excludes it meanwhile (`tests/py/exclusions.json`).
+
+**Where.** `tests/test_ha_panel.py`, the line before the test.
+
+**Test.** `pytest tests/test_ha_panel.py` in a clone without the native runtime: all its runtime
+tests skipped, none failing.

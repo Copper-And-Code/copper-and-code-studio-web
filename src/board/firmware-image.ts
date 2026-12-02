@@ -1,6 +1,5 @@
-// The firmware files of the boards, read into what is written where: a DfuSe file (.dfu, ST's
-// container, with the addresses in it, as the board repository releases the STM32 firmware), an
-// Intel HEX file (.hex), or a plain image (.bin) at an address the user gives.
+// The firmware files of the STM32 boards, read into what is written where: a DfuSe file (.dfu,
+// ST's container, with the addresses in it, as the board repository releases them).
 
 /** Bytes to write from an address of the flash. */
 export interface Segment {
@@ -64,53 +63,6 @@ export function parseDfuSe(bytes: Uint8Array): Segment[] {
   return segments;
 }
 
-/** An Intel HEX file: data records, with extended segment (02) and linear (04) addresses. */
-export function parseIntelHex(source: string): Segment[] {
-  const parts: { address: number; bytes: number[] }[] = [];
-  let base = 0;
-  let current: { address: number; bytes: number[] } | null = null;
-  let ended = false;
-  const lines = source.split(/\r?\n/);
-  for (const [index, raw] of lines.entries()) {
-    const line = raw.trim();
-    if (!line) continue;
-    if (!/^:([0-9a-fA-F]{2})+$/.test(line))
-      throw new FirmwareError(tr('Not an Intel HEX line: line {line}.', { line: index + 1 }));
-    const record = [...line.slice(1).matchAll(/../g)].map((pair) => Number.parseInt(pair[0], 16));
-    const [count = 0, high = 0, low = 0, type = 0] = record;
-    if (record.length !== count + 5)
-      throw new FirmwareError(tr('A wrong length at line {line}.', { line: index + 1 }));
-    if (record.reduce((sum, byte) => sum + byte, 0) & 0xff) {
-      throw new FirmwareError(tr('A wrong checksum at line {line}.', { line: index + 1 }));
-    }
-    const data = record.slice(4, 4 + count);
-    if (type === 0) {
-      const address = base + ((high << 8) | low);
-      if (!current || current.address + current.bytes.length !== address) {
-        current = { address, bytes: [] };
-        parts.push(current);
-      }
-      current.bytes.push(...data);
-    } else if (type === 1) {
-      ended = true;
-      break;
-    } else if (type === 2) {
-      base = (((data[0] ?? 0) << 8) | (data[1] ?? 0)) * 16;
-    } else if (type === 4) {
-      base = ((((data[0] ?? 0) << 8) | (data[1] ?? 0)) << 16) >>> 0;
-    } else if (type !== 3 && type !== 5) {
-      throw new FirmwareError(tr('An unknown record at line {line}.', { line: index + 1 }));
-    }
-  }
-  if (!ended) throw new FirmwareError(tr('The Intel HEX file has no end record.'));
-  const segments = parts
-    .filter((part) => part.bytes.length)
-    .map((part) => ({ address: part.address, data: Uint8Array.from(part.bytes) }))
-    .sort((a, b) => a.address - b.address);
-  if (!segments.length) throw new FirmwareError(tr('The Intel HEX file has nothing to write.'));
-  return segments;
-}
-
 /** The largest gap between two segments that is filled to make one image: erased flash, 0xFF. */
 export const MAX_GAP = 1 << 20;
 
@@ -138,12 +90,4 @@ export function oneImage(segments: Segment[]): Segment {
   const data = new Uint8Array(end - first.address).fill(0xff);
   for (const segment of sorted) data.set(segment.data, segment.address - first.address);
   return { address: first.address, data };
-}
-
-/** What a file holds, by its extension: .dfu, .hex, or a .bin at `binAddress`. */
-export function readFirmware(name: string, bytes: Uint8Array, binAddress: number): Segment[] {
-  const lower = name.toLowerCase();
-  if (lower.endsWith('.dfu')) return parseDfuSe(bytes);
-  if (lower.endsWith('.hex')) return parseIntelHex(new TextDecoder().decode(bytes));
-  return [{ address: binAddress, data: bytes }];
 }

@@ -1,5 +1,5 @@
-// Tools → Flash ESP32 Firmware… (src/app/esp-flash.ts): the address as esptool reads it, and what
-// is asked of esptool-js, here a fake that records its calls.
+// The ESP32 writer of Device → Install Firmware… (src/app/esp-flash.ts): what is asked of
+// esptool-js, here a fake that records its calls.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls: string[] = [];
@@ -44,18 +44,7 @@ vi.mock('esptool-js', () => ({
   },
 }));
 
-const { esptoolFlasher, parseAddress } = await import('../../src/app/esp-flash.ts');
-
-describe('parseAddress', () => {
-  it('reads hexadecimal and decimal, and nothing else', () => {
-    expect(parseAddress('0x0')).toBe(0);
-    expect(parseAddress(' 0x10000 ')).toBe(0x10000);
-    expect(parseAddress('0X1A')).toBe(26);
-    expect(parseAddress('65536')).toBe(65536);
-    for (const text of ['', '0x', '-1', '1e3', '0x1g', 'ten'])
-      expect(parseAddress(text)).toBeNull();
-  });
-});
+const { esptoolFlasher } = await import('../../src/app/esp-flash.ts');
 
 describe('esptoolFlasher', () => {
   beforeEach(() => {
@@ -101,5 +90,26 @@ describe('esptoolFlasher', () => {
       'write 65536 4 keep true',
       'disconnect',
     ]);
+  });
+
+  it('refuses a chip other than the one of the board, before it writes', async () => {
+    await expect(
+      esptoolFlasher(
+        {} as SerialPort,
+        { ...choice, chip: 'esp32c3' },
+        { line: () => {}, progress: () => {} },
+      ),
+    ).rejects.toThrow('The chip of the board is ESP32-S3 (QFN56) (revision v0.2), not esp32c3.');
+    expect(calls).toEqual(['loader 460800 115200', 'main', 'disconnect']);
+    calls.length = 0;
+    await esptoolFlasher(
+      {} as SerialPort,
+      { ...choice, chip: 'esp32s3' },
+      {
+        line: () => {},
+        progress: () => {},
+      },
+    );
+    expect(calls).toContain('write 0 4 keep true');
   });
 });

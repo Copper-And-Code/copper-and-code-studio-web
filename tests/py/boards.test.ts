@@ -50,6 +50,31 @@ it('the IDE lists every board of upstream, with its size', () => {
   );
 });
 
+it('Install Firmware lists the boards of firmware.BOARDS that have a profile, with their files', () => {
+  const reply = call('firmware_plans', []);
+  if (!reply.ok) throw new Error(reply.error.traceback ?? reply.error.message);
+  const plans = reply.result as {
+    repository: string;
+    release: string;
+    boards: { profile: string; name: string; method: string; file: string; chip?: string }[];
+  };
+  expect(plans.repository).toBe('https://github.com/Copper-And-Code/copper-and-code-mcu-boards');
+  expect(plans.release).toMatch(/^v\d+\.\d+\.\d+$/);
+  const ids = new Set(files.map((file) => file.id));
+  expect(plans.boards.length).toBeGreaterThanOrEqual(3);
+  for (const board of plans.boards) {
+    expect(ids.has(board.profile), board.profile).toBe(true);
+    expect(board.name).not.toBe('');
+    expect(board.file).toContain(plans.release);
+    expect(['esptool', 'dfu', 'uf2']).toContain(board.method);
+  }
+  expect(plans.boards.find((board) => board.profile === 'esp32_4848s040_480')).toMatchObject({
+    method: 'esptool',
+    chip: 'esp32s3',
+    address: '0x0',
+  });
+});
+
 it.each(files.map((file) => file.id))('%s is valid and generates', (id) => {
   const result = JSON.parse(
     py.runPython(`

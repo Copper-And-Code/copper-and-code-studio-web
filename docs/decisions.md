@@ -950,6 +950,8 @@ the same bytes as v0.9.2's: only the tag, the names and the addresses changed in
 
 ## Tools → Flash ESP32 Firmware (2026-11-29)
 
+Replaced on 2026-12-02 by Device → Install Firmware, below; what is said of esptool-js still holds.
+
 The owner asked for a Tools menu that writes the firmware of the boards, in the web first and
 not proposed upstream for now; the ESP32 comes first, the STM32 after.
 
@@ -972,6 +974,8 @@ not proposed upstream for now; the ESP32 comes first, the STM32 after.
 
 ## Tools → Flash STM32 Firmware (2026-11-29)
 
+Replaced on 2026-12-02 by Device → Install Firmware, below; what is said of `dfu` still holds.
+
 - **The USB bootloader first**: every STM32 with USB has ST's DFU bootloader in its system
   memory (0483:df11, DfuSe). The boards reached on their own USB (STM32H7_CORE V1.0,
   DEV190806042, FK743M5-XIH6) can be written so; the V1.3, on a CH340 at its UART, would need the
@@ -988,3 +992,38 @@ not proposed upstream for now; the ESP32 comes first, the STM32 after.
   dfu-util also reports.
 - **What the browser needs is said in the dialog**: a udev rule on Linux (dfu-util's package
   installs `60-dfu-util.rules` with `uaccess` for 0483:df11), the WinUSB driver on Windows.
+
+## Device → Install Firmware (2026-12-02)
+
+Upstream `v0.9.4` has Device → Install Firmware… (`ui/firmware_dialog.py`, `device/firmware.py`).
+The owner asked to align the web's Tools menu with it: same place, same texts, and the RP2350.
+
+- **Upstream's table of boards**: `firmware.plan_for` of each profile, through the bridge
+  (`firmware_plans`), gives the boards, the method, the file of the release and, for the ESP32,
+  the chip and the address. A board upstream adds comes with the next tag.
+- **One dialog, the board chooses the way**: esptool-js for the ESP32 (the desktop runs
+  esptool), DFU over WebUSB for the STM32 (the desktop runs dfu-util), a copy to the drive for the
+  RP2350. The texts are upstream's where they are true in a browser; the ways and the steps of the
+  STM32 and the RP2350 are the web's own (`it-web.json`), as the browser asks for other things.
+- **The file comes from the PC**, as decided for the Tools menu: GitHub answers a release
+  download with a redirect without CORS headers, so a page cannot download it nor check it against
+  the release's `SHA256SUMS`. The dialog links the release; the file is checked as
+  `firmware.check_file` does. The speed, the address and `.hex`/`.bin` for the STM32 are no longer
+  offered: the desktop has none of them, and the release's files are the `.bin` at `0x0` and the
+  `.dfu`.
+- **The order of the questions**: the browser's chooser (port, device or folder) must open in the
+  click of Install, so it comes before the confirmation, which then names what was chosen: the USB
+  ids of the serial port, where the desktop names the port.
+- **Restart in Bootloader** opens the port the user chooses and types `machine.bootloader()`
+  after Ctrl-C, as `mpremote bootloader` does on the desktop.
+- **The RP2350's drive** is a folder of the PC the user picks (File System Access, Chromium); it
+  is taken only when its `INFO_UF2.TXT` names the RP2350, as `firmware.uf2_drives` does.
+
+## The project's folder in the simulator (2026-12-02)
+
+Upstream `v0.9.4` gives an app run in the simulator the folder of its project file in
+`LVSIM_PROJECT_DIR`, for files of its own there (HA Panel's `ha_panel.json`). The web runtime has
+no `os.getenv`, and HA Panel, without that variable, reads from its current folder: so the files
+next to `project.json` (not its folders, none over 2 MB, 8 MB in all) are written there before
+the generated files, which win a name both have. What the app writes there stays in the
+simulator's memory. The owner agreed on 2026-12-02.

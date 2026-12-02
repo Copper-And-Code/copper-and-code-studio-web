@@ -175,6 +175,20 @@ def profiles():
     return [{"id": profile["id"], "name": profile.get("name", profile["id"]), "width": profile["logicalWidth"], "height": profile["logicalHeight"], "origin": profile["origin"]} for profile in ProfileStore.tolerant().profiles()]
 
 
+def firmware_plans():
+    """Device > Install Firmware: firmware.plan_for of each profile that has one, as the desktop's
+    main_device.install_firmware lists the boards, with the release the IDE was tried with."""
+    from copper_and_code_studio.core.boards import ProfileStore
+    from copper_and_code_studio.device import firmware
+
+    boards = []
+    for profile in ProfileStore.tolerant().profiles():
+        plan = firmware.plan_for(profile["id"])
+        if plan:
+            boards.append({**plan, "name": profile.get("name", profile["id"])})
+    return {"repository": firmware.BOARDS_REPOSITORY, "release": firmware.RELEASE, "boards": boards}
+
+
 def doc_new(defaults=None, board=None):
     """File > New Project: the user's defaults for new projects, or a board chosen by the user."""
     from copper_and_code_studio.core.boards import ProfileStore
@@ -1925,6 +1939,7 @@ METHODS = {
     "generate": generate,
     "export_board": export_board,
     "profiles": profiles,
+    "firmware_plans": firmware_plans,
     "web_runtime_dir": web_runtime_dir,
     "web_prepare": web_prepare,
     "web_build": web_build,

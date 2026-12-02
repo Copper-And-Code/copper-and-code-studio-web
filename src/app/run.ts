@@ -12,6 +12,7 @@ import {
   type FileStore,
   type Location,
   baseName,
+  joinPath,
   parentPath,
   walkFiles,
 } from '../storage/store.ts';
@@ -31,6 +32,9 @@ import {
 /** QSettings "simulator/program": the last program run, as a place and a path. */
 const LAST_PROGRAM = 'simulator/program';
 const PYTHON_FLASH = '/sim/flash';
+/** The files of the project's folder given to the simulator: none larger, and not more in all. */
+const PROJECT_FILE_LIMIT = 2 * 1024 * 1024;
+const PROJECT_FOLDER_LIMIT = 8 * 1024 * 1024;
 // build/program.py SKIPPED: folders that never go to the flash. Checked here too, so that a
 // node_modules does not travel into Python before upstream leaves it out.
 const SKIPPED = new Set(['__pycache__', '.git', '.hg', '.svn', '.venv', 'node_modules']);
@@ -320,6 +324,7 @@ export class RunController {
         const data = await python.readFile(`${generated.directory}/${name}`);
         if (data) files.push([name, data]);
       }
+      if (mode === 'project') files.unshift(...(await this.projectFolderFiles(generated.files)));
       return {
         mode,
         width: generated.width,
@@ -333,6 +338,37 @@ export class RunController {
       view.output(`${message(error)}\n`);
       return null;
     }
+  }
+
+  /**
+   * The files next to project.json, for the app to read files of its own there, as the desktop's
+   * simulator gives it that folder in LVSIM_PROJECT_DIR (ui/main_run.py, platform.py
+   * project_environment). The web runtime has no os.getenv, and an app that finds no such
+   * variable reads from its current folder (HA Panel's config_path), which is where the generated
+   * files are: so they go there, before the generated files, which win a name both have. Only the
+   * files of the folder itself, not its folders; what the app writes there is not kept.
+   */
+  private async projectFolderFiles(generated: string[]): Promise<SimFile[]> {
+    const location = this.options.session.location;
+    const store = location ? this.options.stores.get(location.store) : undefined;
+    if (!location || !store) return [];
+    const folder = parentPath(location.path);
+    const taken = new Set(generated);
+    const files: SimFile[] = [];
+    let total = 0;
+    try {
+      for (const entry of await store.list(folder)) {
+        if (entry.kind !== 'file' || taken.has(entry.name) || entry.name.startsWith('.')) continue;
+        const data = await store.read(joinPath(folder, entry.name));
+        if (!data || data.length > PROJECT_FILE_LIMIT) continue;
+        total += data.length;
+        if (total > PROJECT_FOLDER_LIMIT) break;
+        files.push([entry.name, data]);
+      }
+    } catch {
+      return files; // a folder of the PC no longer allowed: the app runs without them
+    }
+    return files;
   }
 
   /** Run → Stop (Shift+F5). */

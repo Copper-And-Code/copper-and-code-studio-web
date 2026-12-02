@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.3",
+  "upstreamVersion": "0.9.4",
   "budgets": {
     "block-drop": {
       "flash": 56314,
@@ -55,6 +55,11 @@
       "flash": 32626,
       "ram": 73568,
       "flashByName": 32626
+    },
+    "ha-panel": {
+      "flash": 206966,
+      "ram": 407200,
+      "flashByName": 206966
     },
     "orbit": {
       "flash": 19995,

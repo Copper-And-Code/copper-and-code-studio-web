@@ -13,8 +13,14 @@ import { ExamplesStore } from '../storage/examples-store.ts';
 import { canOpenFolders, pickFolder, savedFolders } from '../storage/folders.ts';
 import { openConfig, openWorkspace } from '../storage/handle-store.ts';
 import { ConfigSync, manageBlocks, manageProfiles } from './managers.ts';
-import { type Flasher, esptoolFlasher, flashEsp32 } from './esp-flash.ts';
-import { type DfuFlasher, flashStm32, webDfuFlasher } from './stm32-flash.ts';
+import { type Flasher, esptoolFlasher } from './esp-flash.ts';
+import {
+  type Drive,
+  type FirmwarePlans,
+  installFirmware,
+  serialBootloader,
+} from './install-firmware.ts';
+import { type DfuFlasher, webDfuFlasher } from './stm32-flash.ts';
 import { BudgetMonitor, type BudgetText, type Limits } from './budget.ts';
 import { FontConverter, GENERATING } from '../fonts/fonts.ts';
 import { MemoryStore } from '../storage/memory-store.ts';
@@ -346,35 +352,35 @@ export class Studio {
     if (this.config) await manageProfiles(this.python, this.dialogs, this.config);
   }
 
-  /** Tools → Flash ESP32 Firmware…'s writer: esptool-js; the tests put a fake in its place. */
+  /** Device → Install Firmware…'s writers: esptool-js and the `dfu` package; the tests put fakes
+   * in their place, and in that of the restart in the bootloader. */
   espFlasher: Flasher = esptoolFlasher;
-
-  /** Tools → Flash ESP32 Firmware… (src/app/esp-flash.ts): only on the web. */
-  async flashEsp32(): Promise<boolean> {
-    const device = this.device;
-    return flashEsp32({
-      dialogs: this.dialogs,
-      settings: this.settings,
-      serial: typeof navigator !== 'undefined' && 'serial' in navigator ? navigator.serial : null,
-      connected: () => device?.connected ?? false,
-      disconnect: async () => device?.disconnect(),
-      flasher: this.espFlasher,
-    });
-  }
-
-  /** Tools → Flash STM32 Firmware…'s writer: the `dfu` package; the tests put a fake in its place. */
   dfuFlasher: DfuFlasher = webDfuFlasher;
+  bootloader: (port: SerialPort) => Promise<void> = serialBootloader;
 
-  /** Tools → Flash STM32 Firmware… (src/app/stm32-flash.ts): only on the web. */
-  async flashStm32(): Promise<boolean> {
+  /** Device → Install Firmware… (src/app/install-firmware.ts): main_device.install_firmware. */
+  async installFirmware(): Promise<boolean> {
     const device = this.device;
-    return flashStm32({
+    const nav = typeof navigator === 'undefined' ? null : navigator;
+    const picker = (globalThis as { showDirectoryPicker?: (options?: object) => Promise<Drive> })
+      .showDirectoryPicker;
+    return installFirmware({
       dialogs: this.dialogs,
-      settings: this.settings,
-      usb: typeof navigator !== 'undefined' && 'usb' in navigator ? navigator.usb : null,
-      connected: () => device?.connected ?? false,
-      disconnect: async () => device?.disconnect(),
-      flasher: this.dfuFlasher,
+      plans: () => this.python.call<FirmwarePlans>('firmware_plans'),
+      current: this.session.state?.board ?? null,
+      browser: {
+        serial: nav && 'serial' in nav ? nav.serial : null,
+        usb: nav && 'usb' in nav ? nav.usb : null,
+        pickFolder: picker
+          ? () => picker.call(globalThis, { id: 'uf2-drive', mode: 'readwrite' })
+          : null,
+      },
+      releasePort: async () => {
+        if (device?.connected) await device.disconnect();
+      },
+      esptool: this.espFlasher,
+      dfu: this.dfuFlasher,
+      bootloader: this.bootloader,
     });
   }
 
@@ -1513,6 +1519,12 @@ export class Studio {
         items: () => [
           ...(this.device ? this.deviceItems(this.device, ready) : []),
           {
+            label: tr('Install Firmware…'),
+            id: 'install-firmware',
+            disabled: this.device?.busy ?? false,
+            action: () => void this.installFirmware(),
+          },
+          {
             label: tr('Manage Board Profiles…'),
             id: 'profiles',
             disabled: !ready,
@@ -1521,23 +1533,6 @@ export class Studio {
         ],
       },
       ...(this.designer && this.device ? [this.runOnMenu(this.designer, this.device, ready)] : []),
-      {
-        label: tr('Tools'),
-        items: () => [
-          {
-            label: tr('Flash ESP32 Firmware…'),
-            id: 'flash-esp32',
-            disabled: this.device?.busy ?? false,
-            action: () => void this.flashEsp32(),
-          },
-          {
-            label: tr('Flash STM32 Firmware…'),
-            id: 'flash-stm32',
-            disabled: this.device?.busy ?? false,
-            action: () => void this.flashStm32(),
-          },
-        ],
-      },
       {
         label: tr('Settings'),
         items: () => [

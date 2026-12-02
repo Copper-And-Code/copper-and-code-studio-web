@@ -11,6 +11,12 @@ and stops before compiling. The warnings go into index.json instead of stderr.
 
 The web IDE must give byte-identical files (tests/py/goldens.test.ts).
 
+A project with fonts of its own (HA Panel's icons, from v0.9.4) is generated as the web's bridge
+generates it before the page has converted them: copper_and_code_studio.fontconv, which is Qt on
+the desktop, answers "the font was not converted yet", as py/lms_bridge.py's does, so the files do
+not depend on whether PySide6 is installed here. The conversion is tested apart
+(tests/fixtures/fonts, scripts/fonts.py).
+
 Usage: python3 -I scripts/goldens.py [out]     (default: tests/fixtures/goldens)
 """
 
@@ -22,6 +28,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "upstream"
 sys.path.insert(0, str(UPSTREAM))
+
+import types  # noqa: E402
+
+_fontconv = types.ModuleType("copper_and_code_studio.fontconv")
+_fontconv.convert = lambda data, size, characters: {"error": "the font was not converted yet"}
+sys.modules["copper_and_code_studio.fontconv"] = _fontconv
 
 from copper_and_code_studio import __version__  # noqa: E402
 from copper_and_code_studio.core.boards import portable_profile  # noqa: E402

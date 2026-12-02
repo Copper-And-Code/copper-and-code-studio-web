@@ -139,9 +139,10 @@ for (const game of ['snake', 'fifteen']) {
   });
 }
 
-// On a board these two serve over the network. Until upstream v0.9.2 they imported `socket` when
-// they started, and stopped there: the browser's runtime has none (upstream request 15).
-for (const example of ['ftp-server', 'photo-frame']) {
+// On a board these serve over the network. Until upstream v0.9.2 FTP Server and Photo Frame
+// imported `socket` when they started, and stopped there: the browser's runtime has none (upstream
+// request 15). HA Panel (v0.9.4) runs with invented values, without its server for Home Assistant.
+for (const example of ['ftp-server', 'photo-frame', 'ha-panel']) {
   test(`${example} starts without sockets, and draws its first screen`, async ({ page }) => {
     await start(page);
     await menu(page, 'File', 'Open Example', example);
@@ -162,6 +163,35 @@ for (const example of ['ftp-server', 'photo-frame']) {
     expect(drawn, printed).toBeGreaterThan(1); // more than one colour: a screen, not a blank
   });
 }
+
+// The desktop's simulator gives an app the folder of its project file (LVSIM_PROJECT_DIR), for
+// files of its own there; the web's gives it those files in its current folder, where HA Panel
+// looks for its ha_panel.json when that variable is missing.
+test('an app reads a file next to its project.json in the simulator', async ({ page }) => {
+  await start(page);
+  await page.evaluate(async () => {
+    const studio = window.lmsStudio.studio;
+    const examples = studio?.stores.get('examples');
+    const workspace = studio?.stores.get('workspace');
+    if (!examples || !workspace) throw new Error('no stores');
+    for (const entry of await examples.list('ha-panel')) {
+      if (entry.kind !== 'file') continue;
+      const data = await examples.read(`ha-panel/${entry.name}`);
+      if (data) await workspace.write(`panel/${entry.name}`, data);
+    }
+    // a light that is not an entity id: the app says so, naming the file it read
+    await workspace.write('panel/ha_panel.json', new TextEncoder().encode('{"lights": [42]}'));
+    await studio?.session.open({ store: 'workspace', path: 'panel/project.json' });
+  });
+  await expect(page.getByTestId('project-file')).toHaveText('Workspace: panel/project.json');
+  await page.keyboard.press('F5');
+  await expect(page.getByTestId('sim-status')).toContainText('RGB565', { timeout: 60_000 });
+  await expect.poll(() => transcript(page), { timeout: 20_000 }).toContain('ha_panel.json: lights');
+  const printed = await transcript(page);
+  expect(printed).not.toContain('Traceback');
+  await page.keyboard.press('Shift+F5');
+  await expect(page.getByTestId('sim-status')).toHaveText('Simulator stopped');
+});
 
 test('the key that starts a project lets its Buzzer play', async ({ page }) => {
   await start(page);

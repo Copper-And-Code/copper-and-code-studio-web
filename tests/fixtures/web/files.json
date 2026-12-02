@@ -247,6 +247,35 @@
     ],
     "folder": "FTP-Server-web"
   },
+  "ha-panel": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/ha_app.mpy",
+      "game/ha_entities.mpy",
+      "game/ha_notify.mpy",
+      "game/ha_sound.mpy",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/native_api.mpy",
+      "game/native_noise.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "HA-Panel-web"
+  },
   "orbit": {
     "files": [
       ".copper-and-code-studio-web",

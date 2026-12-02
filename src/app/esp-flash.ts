@@ -1,13 +1,7 @@
-// Tools → Flash ESP32 Firmware…: the firmware of an ESP32 written from the browser, with Espressif's
-// esptool-js over Web Serial, as `esptool write-flash` does on a PC (upstream's
-// tools/esp32_kit/README.md, section 1). The file is one the user downloaded and picks from the
-// PC. Only on the web: the desktop IDE has no such tool (docs/decisions.md).
-import { html, nothing } from 'lit';
+// esptool-js over Web Serial, as `esptool write_flash` does on a PC: the writer of Device →
+// Install Firmware… for the ESP32 boards (src/app/install-firmware.ts).
 import { tr } from '../i18n/tr.ts';
-import type { Settings } from '../storage/settings.ts';
-import { pickFiles } from '../storage/download.ts';
-import type { Dialogs } from '../ui/dialogs.ts';
-import { type FlashReport, runFlash } from './flash-report.ts';
+import type { FlashReport } from './flash-report.ts';
 
 /** What the dialog asks for. */
 export interface FlashChoice {
@@ -16,6 +10,8 @@ export interface FlashChoice {
   address: number;
   erase: boolean;
   baud: number;
+  /** firmware.BOARDS' chip, as esptool's --chip: another chip is refused. */
+  chip?: string;
 }
 
 export type { FlashReport } from './flash-report.ts';
@@ -23,19 +19,8 @@ export type { FlashReport } from './flash-report.ts';
 /** Writes a firmware through a port: esptool-js, or a fake in the tests. */
 export type Flasher = (port: SerialPort, choice: FlashChoice, report: FlashReport) => Promise<void>;
 
-export const BAUD_RATES = [115200, 230400, 460800, 921600];
-const KEY = 'tools/espFlash';
-
-/** "0x10000", "65536": an address of the flash; null for what is not one. */
-export function parseAddress(text: string): number | null {
-  const value = text.trim().toLowerCase();
-  const number = /^0x[0-9a-f]+$/.test(value)
-    ? Number.parseInt(value.slice(2), 16)
-    : /^[0-9]+$/.test(value)
-      ? Number.parseInt(value, 10)
-      : Number.NaN;
-  return Number.isSafeInteger(number) && number >= 0 ? number : null;
-}
+/** "ESP32-S3 (QFN56) (revision v0.2)" → "esp32s3qfn56revisionv02": compared with --chip. */
+const chipKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** esptool-js, loaded when it is first used: it is not part of the IDE's first script. */
 export const esptoolFlasher: Flasher = async (port, choice, report) => {
@@ -52,7 +37,13 @@ export const esptoolFlasher: Flasher = async (port, choice, report) => {
     },
   });
   try {
-    report.line(tr('Chip: {name}', { name: await loader.main() }));
+    const found = await loader.main();
+    report.line(tr('Chip: {name}', { name: found }));
+    if (choice.chip && !chipKey(found).startsWith(chipKey(choice.chip))) {
+      throw new Error(
+        tr('The chip of the board is {found}, not {chip}.', { found, chip: choice.chip }),
+      );
+    }
     if (choice.erase) {
       report.line(tr('Erasing the whole flash…'));
       await loader.eraseFlash();
@@ -71,142 +62,3 @@ export const esptoolFlasher: Flasher = async (port, choice, report) => {
     await transport.disconnect().catch(() => {});
   }
 };
-
-interface Hooks {
-  dialogs: Dialogs;
-  settings: Settings;
-  serial: Serial | null;
-  /** The board the IDE is connected to, which holds the port: it is let go first. */
-  connected: () => boolean;
-  disconnect: () => Promise<void>;
-  flasher: Flasher;
-}
-
-/** The dialog: the file, the address, erase or not, the rate; then the port, then the writing. */
-export async function flashEsp32(hooks: Hooks): Promise<boolean> {
-  const { dialogs, settings, serial } = hooks;
-  if (!serial) {
-    await dialogs.notice(
-      tr('Flash ESP32 Firmware'),
-      tr('Writing a firmware needs a browser with Web Serial, such as Chrome or Edge on a PC.'),
-    );
-    return false;
-  }
-  if (hooks.connected()) {
-    const go = await dialogs.message(
-      tr('Flash ESP32 Firmware'),
-      tr('The IDE is connected to a board, on the port the firmware may need. Disconnect it?'),
-      [
-        { label: tr('Cancel'), value: false },
-        { label: tr('Disconnect'), value: true, primary: true },
-      ],
-      false,
-    );
-    if (!go) return false;
-    await hooks.disconnect();
-  }
-
-  let file: { name: string; data: Uint8Array } | null = null;
-  let address = settings.get<string>(`${KEY}/address`, '0x0');
-  let erase = settings.get<boolean>(`${KEY}/erase`, true);
-  let baud = settings.get<number>(`${KEY}/baud`, 460800);
-  if (!BAUD_RATES.includes(baud)) baud = 460800;
-  let problem = '';
-
-  const chosen = await dialogs.custom<{ port: SerialPort; choice: FlashChoice } | null>(
-    tr('Flash ESP32 Firmware'),
-    (finish) => html`
-      <p>
-        ${tr(
-          'The firmware file is one you downloaded, e.g. from the release of the board. The board must be on a USB serial port; some go into their bootloader only with BOOT held while RESET is pressed.',
-        )}
-      </p>
-      <div class="row">
-        <button
-          type="button"
-          data-testid="esp-flash-file"
-          @click=${async () => {
-            const [picked] = await pickFiles('.bin', false);
-            if (picked) {
-              file = { name: picked.name, data: new Uint8Array(await picked.arrayBuffer()) };
-              problem = '';
-            }
-            dialogs.refresh();
-          }}
-        >
-          ${tr('Choose Firmware…')}
-        </button>
-        <span data-testid="esp-flash-name"
-          >${file ? `${file.name} (${file.data.length} B)` : tr('No file chosen')}</span
-        >
-      </div>
-      <div class="row">
-        <label for="esp-address">${tr('Address')}</label>
-        <input
-          id="esp-address"
-          .value=${address}
-          @input=${(event: Event) => (address = (event.target as HTMLInputElement).value)}
-        />
-      </div>
-      <div class="row">
-        <label for="esp-baud">${tr('Speed')}</label>
-        <select
-          id="esp-baud"
-          @change=${(event: Event) => (baud = Number((event.target as HTMLSelectElement).value))}
-        >
-          ${BAUD_RATES.map(
-            (rate) => html`<option value=${rate} ?selected=${rate === baud}>${rate} baud</option>`,
-          )}
-        </select>
-      </div>
-      <label class="choice">
-        <input
-          id="esp-erase"
-          type="checkbox"
-          .checked=${erase}
-          @change=${(event: Event) => (erase = (event.target as HTMLInputElement).checked)}
-        />
-        ${tr('Erase the whole flash first (saved WiFi networks and files too)')}
-      </label>
-      ${problem ? html`<p class="detail" role="alert">${problem}</p>` : nothing}
-      <div class="buttons">
-        <button type="button" @click=${() => finish(null)}>${tr('Cancel')}</button>
-        <button
-          type="button"
-          class="primary"
-          @click=${async () => {
-            const at = parseAddress(address);
-            problem = !file
-              ? tr('Choose the firmware file first.')
-              : at === null
-                ? tr('The address is not a number: write it as 0x0 or 65536.')
-                : '';
-            if (problem || !file || at === null) {
-              dialogs.refresh();
-              return;
-            }
-            let port: SerialPort;
-            try {
-              // in the click, as the browser asks: its chooser of the ports
-              port = await serial.requestPort();
-            } catch {
-              return; // the chooser was closed
-            }
-            settings.set(`${KEY}/address`, address.trim());
-            settings.set(`${KEY}/erase`, erase);
-            settings.set(`${KEY}/baud`, baud);
-            finish({ port, choice: { ...file, address: at, erase, baud } });
-          }}
-        >
-          ${tr('Flash')}
-        </button>
-      </div>
-    `,
-    null,
-  );
-  if (!chosen) return false;
-  const { port, choice } = chosen;
-  return runFlash(dialogs, tr('Flash ESP32 Firmware'), choice.name, choice.data.length, (report) =>
-    hooks.flasher(port, choice, report),
-  );
-}

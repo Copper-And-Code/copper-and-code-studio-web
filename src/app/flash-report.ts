@@ -1,5 +1,5 @@
-// The dialog a firmware is written in (Tools → Flash ESP32 Firmware…, Flash STM32 Firmware…): what
-// is being done, a bar and the log, then Close; it stays until the writing ends.
+// The dialog a firmware is written in (Device → Install Firmware…): what is being done, a bar and
+// the log, then Close; it stays until the writing ends.
 import { html } from 'lit';
 import { tr } from '../i18n/tr.ts';
 import type { Dialogs } from '../ui/dialogs.ts';
@@ -17,6 +17,8 @@ export async function runFlash(
   title: string,
   name: string,
   size: number,
+  /** The last line when it is written: what the board does then. */
+  done: string,
   work: (report: FlashReport) => Promise<void>,
 ): Promise<boolean> {
   const lines: string[] = [];
@@ -38,13 +40,13 @@ export async function runFlash(
   const finished = work(report).then(
     () => {
       state = 'done';
-      report.line(tr('The firmware is written; the board starts again.'));
+      report.line(done);
     },
     (error: unknown) => {
       state = 'failed';
       report.line(
-        tr('The firmware was not written: {error}', {
-          error: error instanceof Error ? error.message : String(error),
+        tr('Not installed: {reason}', {
+          reason: error instanceof Error ? error.message : String(error),
         }),
       );
     },
