@@ -22,6 +22,8 @@ tagged.
 | 14  | The tests of `cac_settings` on any platform             | done in `v0.9.2`              |
 | 15  | Examples that start without `socket`                    | done in `v0.9.2`              |
 | 16  | A web loader that takes its files from the page         | done in `v0.9.2`              |
+| 17  | `@needs_runtime` on a test of the HA Panel              | proposed                      |
+| 18  | A link to the page that writes `ha_panel.json`          | proposed                      |
 
 ---
 
@@ -366,3 +368,33 @@ The web IDE excludes it meanwhile (`tests/py/exclusions.json`).
 
 **Test.** `pytest tests/test_ha_panel.py` in a clone without the native runtime: all its runtime
 tests skipped, none failing.
+
+## 18. A link to the page that writes `ha_panel.json`
+
+**What.** In `docs/ha-panel.md`, "Finding the entity ids", a link to the page of the web site
+that makes `ha_panel.json` from the result of the template: `ha-panel-file.html` of the
+published site. Nothing else changes upstream: the page is the web site's, on its own, without
+the IDE.
+
+**Why.** The owner asked for it on 2 December 2026: after the guide's template, the choice among
+about a hundred switches, the pairing of the rooms and the key are still done by hand, or by an AI
+assistant. The owner chose a page of its own on the web site over a module and a dialog of Studio:
+nothing to install, a paste and a download. On the page:
+
+- the template of the guide, to copy; then a paste (Ctrl+V) or a file of its result, or of any
+  text with entity ids, such as a copy of Developer tools → States;
+- the entities by tab, already ticked by the rules the guide gives in words (no settings of
+  devices, no entities of the panel itself, no temperature of a device, no energy returned; a
+  temperature and a humidity of the same area paired into a room), changed by the person;
+- an `ha_panel.json` already there, opened too: its `encryption_key`, `name`, `friendly_name`,
+  `quiet_hours`, and the options and order of the entities that stay are kept; only the lists of
+  entities change. Without a key, a new one is made (32 random bytes in base64), and the page
+  says that Home Assistant needs the same key;
+- the file downloaded, `ha_panel.json`. Nothing leaves the browser.
+
+**Where.** `docs/ha-panel.md`, "Finding the entity ids", and its Italian page.
+
+**Test.** The link opens the page.
+
+**State on 2 December 2026.** The page is being written in this repository; the link is to be
+asked once it is deployed.

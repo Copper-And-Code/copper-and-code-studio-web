@@ -1027,3 +1027,16 @@ no `os.getenv`, and HA Panel, without that variable, reads from its current fold
 next to `project.json` (not its folders, none over 2 MB, 8 MB in all) are written there before
 the generated files, which win a name both have. What the app writes there stays in the
 simulator's memory. The owner agreed on 2026-12-02.
+
+## A page that writes HA Panel's `ha_panel.json` (2026-12-02)
+
+The owner asked for a utility that makes `ha_panel.json` from what Home Assistant lists, keeping
+the key of a file already there or making one, and chose a page of its own on the site, separate
+from Studio, over a module and a dialog of Studio (upstream request 18 is now only a link to it
+in upstream's guide). So it is TypeScript (`src/ha-panel-file/`), a second entry of the build
+(`ha-panel-file.html`), without Pyodide nor the IDE: a paste, ticks, a download, and nothing
+sent. The rules are those that upstream's guide gives in words; the panel's own
+`ha_entities.from_config` is the judge of the file. The owner's choices: a list to tick rather
+than a file written without asking; with a file already there, its key, `name`,
+`friendly_name`, `quiet_hours` and the options and order of its entities stay, and only the
+lists change; a list the file has decides, and what is new there waits for a tick.
