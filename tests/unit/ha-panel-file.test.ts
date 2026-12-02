@@ -12,6 +12,7 @@ import {
   parse,
   propose,
   readFile,
+  screenName,
   validKey,
   type Proposal,
 } from '../../src/ha-panel-file/entities.ts';
@@ -127,12 +128,14 @@ describe('the page that writes ha_panel.json', () => {
         temperature: 'sensor.kitchen_temperature',
         humidity: 'sensor.kitchen_humidity',
         ticked: true,
+        proposed: 'Kitchen',
       },
       {
         name: 'Bedroom',
         temperature: 'sensor.bedroom_temperature',
         humidity: 'sensor.bedroom_humidity',
         ticked: true,
+        proposed: 'Bedroom',
       },
     ]);
   });
@@ -147,8 +150,52 @@ describe('the page that writes ha_panel.json', () => {
         temperature: 'sensor.shellyhtg3_cucina_temperatura',
         humidity: 'sensor.shellyhtg3_cucina_umidita',
         ticked: true,
+        proposed: 'Cucina',
       },
     ]);
+  });
+
+  it('knows the words of a German house, as the guide in German', () => {
+    // a text without the template, as a copy of Entwicklerwerkzeuge → Zustände
+    const text = [
+      'switch.wohnzimmer_steckdose',
+      'switch.kamera_aufnahme',
+      'switch.bewasserung_ventil',
+      'sensor.kuche_temperatur',
+      'sensor.kuche_luftfeuchtigkeit',
+      'sensor.flur_bewegungsmelder_temperatur',
+      'sensor.stromzahler_leistung',
+      'sensor.wohnzimmer_steckdose_leistung',
+      'sensor.stromzahler_energie',
+      'sensor.stromzahler_energie_einspeisung',
+    ].join('\n');
+    const proposal = propose(parse(text));
+    expect(ticked(proposal, 'plugs')).toEqual(['switch.wohnzimmer_steckdose']);
+    expect(proposal.lists.plugs.map((choice) => choice.reason)).toEqual([
+      '',
+      'a setting of a device',
+      '',
+    ]);
+    // the temperature of a motion sensor is no room
+    expect(proposal.rooms).toEqual([
+      {
+        name: 'Kuche',
+        temperature: 'sensor.kuche_temperatur',
+        humidity: 'sensor.kuche_luftfeuchtigkeit',
+        ticked: true,
+        proposed: 'Kuche',
+      },
+    ]);
+    expect(ticked(proposal, 'power')[0]).toBe('sensor.stromzahler_leistung');
+    expect(ticked(proposal, 'energy')).toEqual(['sensor.stromzahler_energie']);
+  });
+
+  it('writes the name of a room without umlauts in German, as the board draws it', () => {
+    expect(screenName('Küche', 'de')).toBe('Kueche');
+    expect(screenName('Gäste Bad Öl Übung Fuß', 'de')).toBe('Gaeste Bad Oel Uebung Fuss');
+    expect(screenName('Küche', 'it')).toBe('Küche');
+    const [room] = propose(parse('temperature:\n  Küche | sensor.k_temperatur | Temperatur')).rooms;
+    expect(room?.proposed).toBe('Küche');
   });
 
   it('makes a new file with a new key, said', () => {

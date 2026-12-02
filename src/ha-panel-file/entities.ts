@@ -79,12 +79,16 @@ function words(entity: Pick<Entity, 'id' | 'name'>): Set<string> {
 
 const has = (found: Set<string>, list: readonly string[]) => list.some((word) => found.has(word));
 
-/** A sensor of a text that is not the template's: its group from the words of its id and name. */
+/**
+ * A sensor of a text that is not the template's: its group from the words of its id and name. The
+ * word lists of this file are in English, Italian and German, the languages of the guide; a word
+ * is without its accents ("Zähler" is zahler), as words() makes it.
+ */
 const SENSOR_WORDS: [Group, string[]][] = [
-  ['temperature', ['temperature', 'temperatura', 'temp']],
-  ['humidity', ['humidity', 'umidita', 'hum']],
-  ['energy', ['energy', 'energia', 'kwh']],
-  ['power', ['power', 'potenza', 'watt']],
+  ['temperature', ['temperature', 'temperatura', 'temp', 'temperatur']],
+  ['humidity', ['humidity', 'umidita', 'hum', 'luftfeuchtigkeit', 'feuchtigkeit', 'feuchte']],
+  ['energy', ['energy', 'energia', 'kwh', 'energie']],
+  ['power', ['power', 'potenza', 'watt', 'leistung']],
 ];
 
 function groupOf(id: string, name: string): Group | null {
@@ -195,6 +199,22 @@ const SETTINGS = [
   'wake',
   'sound',
   'suono',
+  // German
+  'aufnahme',
+  'aufzeichnung',
+  'sirene',
+  'benachrichtigung',
+  'benachrichtigungen',
+  'infrarot',
+  'anzeige',
+  'kindersicherung',
+  'sperre',
+  'stumm',
+  'erkennung',
+  'aktualisierung',
+  'nachtsicht',
+  'ton',
+  'gong',
 ];
 
 /** A temperature or a humidity that a device measures of itself, not of a room. */
@@ -239,6 +259,25 @@ const DEVICE = [
   'esp',
   'esp32',
   'board',
+  // German
+  'bewegung',
+  'bewegungsmelder',
+  'prasenz',
+  'tur',
+  'fenster',
+  'kontakt',
+  'leck',
+  'rauch',
+  'rauchmelder',
+  'taster',
+  'fernbedienung',
+  'gerat',
+  'intern',
+  'interne',
+  'batterie',
+  'steckdose',
+  'relais',
+  'schalter',
 ];
 
 /** The energy or the power that a meter with both directions returns to the grid. */
@@ -253,6 +292,9 @@ const RETURNED = [
   'immissione',
   'ceduta',
   'restituita',
+  'einspeisung',
+  'eingespeist',
+  'ruckspeisung',
 ];
 
 /** A switch that is a plug or a relay: ticked; the other switches are listed, not ticked. */
@@ -278,6 +320,18 @@ const PLUG = [
   'ventilatore',
   'boiler',
   'scaldabagno',
+  // German
+  'steckdose',
+  'stecker',
+  'zwischenstecker',
+  'relais',
+  'schalter',
+  'lampe',
+  'licht',
+  'fernseher',
+  'heizung',
+  'heizlufter',
+  'ventilator',
 ];
 
 /** A power or an energy of the whole house: these come first. */
@@ -301,10 +355,18 @@ const HOUSE = [
   'em',
   'meter',
   'contatore',
+  'haus',
+  'gesamt',
+  'netz',
+  'verbrauch',
+  'photovoltaik',
+  'kanal',
+  'zahler',
+  'stromzahler',
 ];
 
 /** An energy that already starts from zero every day: no "daily" for it. */
-const TODAY = ['today', 'daily', 'oggi', 'giornaliera', 'giornaliero'];
+const TODAY = ['today', 'daily', 'oggi', 'giornaliera', 'giornaliero', 'heute', 'taglich'];
 
 /**
  * The panel's own entities: their id holds its device name, or the name Home Assistant gives the
@@ -349,6 +411,26 @@ export interface Room {
   temperature: string;
   humidity: string;
   ticked: boolean;
+  /** The name the page proposed, as Home Assistant writes it; '' for a room of the file. */
+  proposed: string;
+}
+
+/**
+ * A room's name as the panel can draw it in a language: the fonts of the board have no umlauts,
+ * so in German "Küche" is "Kueche", as upstream's German guide writes it (docs/ha-panel-de.md).
+ */
+export function screenName(name: string, language: string): string {
+  if (language !== 'de') return name;
+  const letters: Record<string, string> = {
+    ä: 'ae',
+    ö: 'oe',
+    ü: 'ue',
+    Ä: 'Ae',
+    Ö: 'Oe',
+    Ü: 'Ue',
+    ß: 'ss',
+  };
+  return name.replace(/[äöüÄÖÜß]/g, (letter) => letters[letter] ?? letter);
 }
 
 export interface Proposal {
@@ -474,6 +556,7 @@ function proposeRooms(entities: Entity[], current: PanelFile | null, deviceName:
       temperature: typeof temperature === 'string' ? temperature : '',
       humidity: typeof humidity === 'string' ? humidity : '',
       ticked: true,
+      proposed: '',
     };
     if (!entry.temperature && !entry.humidity) continue;
     used.add(entry.temperature).add(entry.humidity);
@@ -492,8 +575,10 @@ function proposeRooms(entities: Entity[], current: PanelFile | null, deviceName:
   for (const group of groups.values()) {
     const count = Math.max(group.temperature.length, group.humidity.length);
     for (let index = 0; index < count; index++) {
+      const name = index === 0 ? group.name : `${group.name} ${index + 1}`;
       rooms.push({
-        name: index === 0 ? group.name : `${group.name} ${index + 1}`,
+        name,
+        proposed: name,
         temperature: group.temperature[index]?.id ?? '',
         humidity: group.humidity[index]?.id ?? '',
         // the rooms of a file are the person's choice: the new ones wait for a tick

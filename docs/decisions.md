@@ -1040,3 +1040,18 @@ sent. The rules are those that upstream's guide gives in words; the panel's own
 than a file written without asking; with a file already there, its key, `name`,
 `friendly_name`, `quiet_hours` and the options and order of its entities stay, and only the
 lists change; a list the file has decides, and what is new there waits for a tick.
+
+### German on that page only (2026-12-02)
+
+The owner asked for the page to be offered from upstream's guide of HA Panel, which is the only
+part of upstream in German (`docs/ha-panel-de.md`), and in German as that guide. German is a
+language of that page only: `src/i18n/tr.ts` `addLanguage` adds it where the page starts, from
+`src/ha-panel-file/de.json`, so the IDE's Language menu stays upstream's English and Italian and
+the IDE's bundle has no German. The page says, in German only, that the translation was made with
+an AI assistant and not yet checked by native speakers, as the guide does. A link chooses the
+language with `?lang=`, so each guide opens the page in its own. The word lists of the rules have
+German words too (Steckdose, Temperatur, Luftfeuchtigkeit, Leistung, Einspeisung…), without
+umlauts, as Home Assistant writes entity ids. The fonts of the board have no umlauts, so in German the
+names the page proposes for the rooms are written as the German guide writes them ("Kueche");
+a name the person changed, and the rooms of a file, stay as they are. The link in the guides is request 18 of
+`docs/upstream-requests.md`.

@@ -46,6 +46,19 @@ function initial(): string {
 
 let current = initial();
 
+/**
+ * A language of one page only, which the IDE and upstream do not have: German on the page that
+ * writes HA Panel's ha_panel.json, as upstream's guide of HA Panel (docs/ha-panel-de.md). Added
+ * where that page starts, so that the IDE's Language menu stays upstream's. The language is then
+ * chosen again: a browser in that language now has it.
+ */
+export function addLanguage(code: string, name: string, catalog: Record<string, string>): void {
+  LANGUAGES[code] = name;
+  catalogs[code] = catalog;
+  sources = null;
+  current = initial();
+}
+
 export function language(): string {
   return current;
 }

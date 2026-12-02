@@ -2,7 +2,8 @@
 // upstream's guide to copy, what Home Assistant listed pasted or opened, an ha_panel.json already
 // there opened too, the entities ticked by the guide's rules (src/ha-panel-file/entities.ts), and
 // the file downloaded. Nothing leaves the browser: no request is made with what is pasted.
-import { LANGUAGES, N_, language, setLanguage, tr } from '../i18n/tr.ts';
+import { LANGUAGES, N_, addLanguage, language, setLanguage, tr } from '../i18n/tr.ts';
+import german from './de.json';
 import {
   AT_MOST,
   TEMPLATE,
@@ -12,12 +13,19 @@ import {
   parse,
   propose,
   readFile,
+  screenName,
   type Choice,
   type PanelFile,
   type Proposal,
 } from './entities.ts';
 
 type ListKey = keyof Proposal['lists'];
+
+// German, as upstream's guide of HA Panel, on this page only (src/i18n/tr.ts addLanguage). A link
+// of the guide names its language: ?lang=de, ?lang=it, ?lang=en.
+addLanguage('de', 'Deutsch', german);
+const asked = new URLSearchParams(location.search).get('lang');
+if (asked && asked in LANGUAGES) setLanguage(asked);
 
 /** The lists of the page, in the order of the tabs of the panel. */
 const LISTS: [ListKey | 'rooms', string][] = [
@@ -85,8 +93,21 @@ function key(): string {
   return state.key;
 }
 
+/** The proposed names of the rooms in the page's language, unless the person changed them. */
+function nameRooms(): void {
+  for (const room of state.proposal.rooms) {
+    if (!room.proposed) continue;
+    const spellings = [
+      room.proposed,
+      ...Object.keys(LANGUAGES).map((code) => screenName(room.proposed, code)),
+    ];
+    if (spellings.includes(room.name)) room.name = screenName(room.proposed, language());
+  }
+}
+
 function repropose(): void {
   state.proposal = propose(parse(state.text), state.current);
+  nameRooms();
   renderLists();
   renderResult();
 }
@@ -109,6 +130,7 @@ function render(): void {
   }
   languages.addEventListener('change', () => {
     setLanguage(languages.value);
+    nameRooms();
     render();
   });
 
@@ -172,6 +194,15 @@ function render(): void {
 
   page.replaceChildren(
     element('header', {}, element('h1', {}, tr('HA Panel: your ha_panel.json')), languages),
+    // the words of upstream's German guide (docs/ha-panel-de.md), in German only
+    language() === 'de'
+      ? element(
+          'p',
+          { class: 'muted', 'data-testid': 'machine-translation' },
+          'Diese Übersetzung wurde mit einem KI-Assistenten erstellt und noch nicht von ' +
+            'Muttersprachlern geprüft.',
+        )
+      : '',
     element(
       'p',
       {},

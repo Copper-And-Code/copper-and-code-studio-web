@@ -20,10 +20,10 @@ function sources(folder, out = []) {
 }
 
 /** {text: the first file:line that translates it}, and the tr() calls without a literal text. */
-export function trStrings(root = ROOT) {
+export function trStrings(root = ROOT, folder = 'src') {
   const texts = new Map();
   const dynamic = [];
-  for (const file of sources(join(root, 'src'))) {
+  for (const file of sources(join(root, folder))) {
     const source = ts.createSourceFile(
       file,
       readFileSync(file, 'utf8'),

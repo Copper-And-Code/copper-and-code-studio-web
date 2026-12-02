@@ -105,3 +105,22 @@ test('speaks Italian', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('HA Panel: il tuo ha_panel.json');
   await expect(page.getByTestId('download')).toHaveText('Scarica ha_panel.json');
 });
+
+test('speaks German, as the guide in German, also from a link with its language', async ({
+  page,
+}) => {
+  await page.goto('./ha-panel-file.html?lang=de');
+  await expect(page.getByTestId('language')).toHaveValue('de');
+  await expect(page.locator('h1')).toHaveText('HA Panel: deine ha_panel.json');
+  await expect(page.getByTestId('download')).toHaveText('ha_panel.json herunterladen');
+  await expect(page.getByTestId('machine-translation')).toBeVisible();
+  // the board draws no umlauts: the room of the area Küche is Kueche, as in the German guide
+  await page
+    .getByTestId('pasted')
+    .fill('temperature:\n  Küche | sensor.kueche_temperatur | Küche Temperatur');
+  await expect(page.getByTestId('room-name-0')).toHaveValue('Kueche');
+  await page.getByTestId('language').selectOption('en');
+  await expect(page.getByTestId('room-name-0')).toHaveValue('Küche');
+  await expect(page.locator('h1')).toHaveText('HA Panel: your ha_panel.json');
+  await expect(page.getByTestId('machine-translation')).toHaveCount(0);
+});

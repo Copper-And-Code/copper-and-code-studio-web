@@ -371,10 +371,26 @@ tests skipped, none failing.
 
 ## 18. A link to the page that writes `ha_panel.json`
 
-**What.** In `docs/ha-panel.md`, "Finding the entity ids", a link to the page of the web site
-that makes `ha_panel.json` from the result of the template: `ha-panel-file.html` of the
-published site. Nothing else changes upstream: the page is the web site's, on its own, without
-the IDE.
+**What.** In the guide of HA Panel, in its three languages, the page of the web site that makes
+`ha_panel.json` from the result of the template, offered as the tool for that file:
+
+- a button in the row of buttons at the top of the guide, beside "Try it in the browser":
+  "Make your ha_panel.json" (Italian "Crea il tuo ha_panel.json", German "Deine ha_panel.json
+  erstellen");
+- a line in "Finding the entity ids", after the template and before "Write the file by hand":
+  the page reads the result, ticks the entities by the rules above, keeps the key of a file
+  already there or makes one, and downloads the file, without sending anything.
+
+Each guide links the page in its own language, with `?lang=`:
+
+| Guide                 | Link                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `docs/ha-panel.md`    | `https://copper-and-code.github.io/copper-and-code-studio-web/ha-panel-file.html?lang=en` |
+| `docs/ha-panel.it.md` | `https://copper-and-code.github.io/copper-and-code-studio-web/ha-panel-file.html?lang=it` |
+| `docs/ha-panel-de.md` | `https://copper-and-code.github.io/copper-and-code-studio-web/ha-panel-file.html?lang=de` |
+
+Nothing else changes upstream: the page is the web site's, on its own, without the IDE. German is
+on this page only, as on the guide: the IDE and `core/i18n.py` keep English and Italian.
 
 **Why.** The owner asked for it on 2 December 2026: after the guide's template, the choice among
 about a hundred switches, the pairing of the rooms and the key are still done by hand, or by an AI
@@ -392,9 +408,11 @@ nothing to install, a paste and a download. On the page:
   says that Home Assistant needs the same key;
 - the file downloaded, `ha_panel.json`. Nothing leaves the browser.
 
-**Where.** `docs/ha-panel.md`, "Finding the entity ids", and its Italian page.
+**Where.** `docs/ha-panel.md`, `docs/ha-panel.it.md` and `docs/ha-panel-de.md`: the row of
+buttons at the top, and "Finding the entity ids".
 
-**Test.** The link opens the page.
+**Test.** Each link opens the page in the language of its guide.
 
-**State on 2 December 2026.** The page is being written in this repository; the link is to be
-asked once it is deployed.
+**State on 2 December 2026.** The page is deployed in English and Italian (Pages run
+46954821580); German and `?lang=` are committed here and wait for the next deploy. The owner
+delivers the request to the desktop agent.

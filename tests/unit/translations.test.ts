@@ -12,6 +12,7 @@ const read = (path: string) =>
   JSON.parse(readFileSync(join(ROOT, path), 'utf8')) as Record<string, string>;
 const upstream = read('upstream/copper_and_code_studio/translations/it.json');
 const web = read('src/i18n/it-web.json');
+const german = read('src/ha-panel-file/de.json');
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe('translations', () => {
@@ -29,6 +30,22 @@ describe('translations', () => {
 
   it('keeps the placeholders of each web text', () => {
     const wrong = Object.entries(web).filter(
+      ([source, value]) => placeholders(source).join() !== placeholders(value).join(),
+    );
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('German, on the page that writes ha_panel.json only', () => {
+  const page = (trStrings(ROOT, 'src/ha-panel-file') as { texts: Map<string, string> }).texts;
+
+  it('has a German text for every text of the page, each one used', () => {
+    expect([...page.keys()].filter((text) => !(text in german))).toEqual([]);
+    expect(Object.keys(german).filter((text) => !page.has(text))).toEqual([]);
+  });
+
+  it('keeps the placeholders of each text', () => {
+    const wrong = Object.entries(german).filter(
       ([source, value]) => placeholders(source).join() !== placeholders(value).join(),
     );
     expect(wrong).toEqual([]);
