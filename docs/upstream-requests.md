@@ -23,7 +23,7 @@ tagged.
 | 15  | Examples that start without `socket`                    | done in `v0.9.2`              |
 | 16  | A web loader that takes its files from the page         | done in `v0.9.2`              |
 | 17  | `@needs_runtime` on a test of the HA Panel              | proposed                      |
-| 18  | A link to the page that writes `ha_panel.json`          | proposed                      |
+| 18  | A link to the page that writes `ha_panel.json`          | done upstream (`47b665d`)     |
 
 ---
 
@@ -413,6 +413,7 @@ buttons at the top, and "Finding the entity ids".
 
 **Test.** Each link opens the page in the language of its guide.
 
-**State on 2 December 2026.** The page is deployed in English and Italian (Pages run
-46954821580); German and `?lang=` are committed here and wait for the next deploy. The owner
-delivers the request to the desktop agent.
+**State on 2 December 2026.** Done: the page is deployed in the three languages (Pages runs
+46954821580 and 46974809171), and upstream `47b665d` links it from the three guides, each with its
+language, at the top and in "Finding the entity ids". It reaches upstream's published docs with
+their next deploy, and this repository's `upstream/` with the next tag.
