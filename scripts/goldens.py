@@ -43,8 +43,10 @@ from copper_and_code_studio.gen.project_gen import generate_project  # noqa: E40
 
 
 def example_projects():
-    """{name: path} of every example project: examples/<name>/project.json, and examples/demo.json."""
-    projects = {path.parent.name: path for path in sorted((UPSTREAM / "examples").glob("*/project.json"))}
+    """{name: path} of every example project, and examples/demo.json. From v0.9.5 the examples are
+    in a folder for each screen size: the name is the folder under examples/, as 480x480/fifteen."""
+    examples = UPSTREAM / "examples"
+    projects = {path.parent.relative_to(examples).as_posix(): path for path in sorted(examples.rglob("project.json"))}
     projects["demo"] = UPSTREAM / "examples" / "demo.json"
     return projects
 

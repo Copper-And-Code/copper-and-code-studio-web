@@ -24,6 +24,7 @@ tagged.
 | 16  | A web loader that takes its files from the page         | done in `v0.9.2`              |
 | 17  | `@needs_runtime` on a test of the HA Panel              | proposed                      |
 | 18  | A link to the page that writes `ha_panel.json`          | done upstream (`47b665d`)     |
+| 19  | `cac_settings` on the web: the browser is a PC          | proposed                      |
 
 ---
 
@@ -417,3 +418,28 @@ buttons at the top, and "Finding the entity ids".
 46954821580 and 46974809171), and upstream `47b665d` links it from the three guides, each with its
 language, at the top and in "Finding the entity ids". It reaches upstream's published docs with
 their next deploy, and this repository's `upstream/` with the next tag.
+
+## 19. `cac_settings` on the web: the browser is a PC
+
+**What.** In `cac_settings.py` of the settings example (copied into every app of
+`examples/480x480/` and `examples/1024x600/`), `path()` and `home()` tell a PC from a board by
+`sys.platform in ("linux", "darwin", "win32")`. Add the two platforms of the web: `"webassembly"`
+(MicroPython's WebAssembly port, the simulator of the web IDE) and `"emscripten"` (Pyodide,
+where the web IDE runs upstream's tests).
+
+**Why.** From `v0.9.5` `home()` is where the apps keep their files: `""`, the flash, on a board
+whose root has no `/flash` (the ESP32-4848S040), `/sd` on a PC and in the desktop's simulator,
+where the folder is not there and an app finds and writes nothing. The simulator of the web IDE
+says `webassembly`, so there `home()` is `""` and `path()` `/cac_settings.json`: the apps of the
+examples keep their files at the root of the simulator's file system, unlike in the desktop's
+simulator. In Pyodide, `test_the_home_and_the_photos_are_in_the_flash_of_an_esp32_and_on_the_card_of_an_stm32`
+fails on its first line for the same reason; the web IDE excludes it meanwhile
+(`tests/py/exclusions.json`).
+
+**Where.** `examples/480x480/settings/cac_settings.py`, `path()` and `home()`, and its copies in
+the projects of the examples.
+
+**Test.** `tests/test_cac_settings.py` with `sys.platform` set to `"webassembly"` and to
+`"emscripten"` by `monkeypatch`: `home()` is `/sd` and `path()` `cac_settings.json`, as on Linux.
+
+**State on 4 December 2026.** Proposed; the owner delivers it to the desktop agent.

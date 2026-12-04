@@ -38,10 +38,11 @@ def main():
     result = {}
     examples = UPSTREAM / "examples"
     with tempfile.TemporaryDirectory(prefix="lms-web-files-") as temporary:
-        for folder in sorted(path for path in examples.iterdir() if (path / "project.json").is_file()):
-            project = Project.load(folder / "project.json")
-            target = web.build_web(project, Path(temporary) / folder.name)
-            result[folder.name] = {"folder": target.name, "files": files_under(target)}
+        # from v0.9.5 in a folder for each screen size: the name is the folder, as 480x480/fifteen
+        for path in sorted(examples.rglob("project.json")):
+            name = path.parent.relative_to(examples).as_posix()
+            target = web.build_web(Project.load(path), Path(temporary) / name)
+            result[name] = {"folder": target.name, "files": files_under(target)}
         for name, entry in PROGRAMS.items():
             target = web.build_program_web(examples / name / entry, Path(temporary) / f"program-{name}")
             result[f"program:{name}"] = {"folder": target.name, "files": files_under(target)}

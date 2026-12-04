@@ -1,347 +1,489 @@
 {
-  "upstreamVersion": "0.9.4",
+  "upstreamVersion": "0.9.5",
   "projects": {
-    "block-drop": {
-      "width": 480,
-      "height": 480,
-      "pages": [
-        {
-          "page": "main",
-          "file": "block-drop/main.png"
-        }
-      ]
-    },
-    "breakout": {
+    "1024x600/block-drop": {
       "width": 1024,
       "height": 600,
       "pages": [
         {
           "page": "main",
-          "file": "breakout/main.png"
+          "file": "1024x600/block-drop/main.png"
         }
       ]
     },
-    "c64-keyboard": {
+    "1024x600/breakout": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/breakout/main.png"
+        }
+      ]
+    },
+    "1024x600/c64-keyboard": {
       "width": 1024,
       "height": 600,
       "pages": [
         {
           "page": "Keyboard",
-          "file": "c64-keyboard/Keyboard.png"
+          "file": "1024x600/c64-keyboard/Keyboard.png"
         },
         {
           "page": "Setup",
-          "file": "c64-keyboard/Setup.png"
+          "file": "1024x600/c64-keyboard/Setup.png"
         }
       ]
     },
-    "clock": {
+    "1024x600/clock": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Clock",
+          "file": "1024x600/clock/Clock.png"
+        }
+      ]
+    },
+    "1024x600/crossword": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/crossword/main.png"
+        }
+      ]
+    },
+    "1024x600/eim-01": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Overview",
+          "file": "1024x600/eim-01/Overview.png"
+        },
+        {
+          "page": "Trends",
+          "file": "1024x600/eim-01/Trends.png"
+        },
+        {
+          "page": "Alarms",
+          "file": "1024x600/eim-01/Alarms.png"
+        },
+        {
+          "page": "Diagnostics",
+          "file": "1024x600/eim-01/Diagnostics.png"
+        },
+        {
+          "page": "Settings",
+          "file": "1024x600/eim-01/Settings.png"
+        }
+      ]
+    },
+    "1024x600/fifteen": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Menu",
+          "file": "1024x600/fifteen/Menu.png"
+        },
+        {
+          "page": "Game",
+          "file": "1024x600/fifteen/Game.png"
+        },
+        {
+          "page": "Options",
+          "file": "1024x600/fifteen/Options.png"
+        },
+        {
+          "page": "Solved",
+          "file": "1024x600/fifteen/Solved.png"
+        }
+      ]
+    },
+    "1024x600/forecast": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Forecast",
+          "file": "1024x600/forecast/Forecast.png"
+        },
+        {
+          "page": "Place",
+          "file": "1024x600/forecast/Place.png"
+        },
+        {
+          "page": "Style",
+          "file": "1024x600/forecast/Style.png"
+        },
+        {
+          "page": "Night",
+          "file": "1024x600/forecast/Night.png"
+        }
+      ]
+    },
+    "1024x600/ftp-server": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Server",
+          "file": "1024x600/ftp-server/Server.png"
+        }
+      ]
+    },
+    "1024x600/ha-panel": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Panel",
+          "file": "1024x600/ha-panel/Panel.png"
+        }
+      ]
+    },
+    "1024x600/photo-frame": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Frame",
+          "file": "1024x600/photo-frame/Frame.png"
+        },
+        {
+          "page": "Options",
+          "file": "1024x600/photo-frame/Options.png"
+        },
+        {
+          "page": "Upload",
+          "file": "1024x600/photo-frame/Upload.png"
+        }
+      ]
+    },
+    "1024x600/settings": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "Welcome",
+          "file": "1024x600/settings/Welcome.png"
+        },
+        {
+          "page": "Networks",
+          "file": "1024x600/settings/Networks.png"
+        },
+        {
+          "page": "Add",
+          "file": "1024x600/settings/Add.png"
+        },
+        {
+          "page": "Bluetooth",
+          "file": "1024x600/settings/Bluetooth.png"
+        },
+        {
+          "page": "Display",
+          "file": "1024x600/settings/Display.png"
+        },
+        {
+          "page": "Start",
+          "file": "1024x600/settings/Start.png"
+        }
+      ]
+    },
+    "1024x600/simon": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/simon/main.png"
+        }
+      ]
+    },
+    "1024x600/snake": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/snake/main.png"
+        }
+      ]
+    },
+    "1024x600/sysmon": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/sysmon/main.png"
+        }
+      ]
+    },
+    "1024x600/tictactoe": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/tictactoe/main.png"
+        }
+      ]
+    },
+    "480x480/block-drop": {
+      "width": 480,
+      "height": 480,
+      "pages": [
+        {
+          "page": "main",
+          "file": "480x480/block-drop/main.png"
+        }
+      ]
+    },
+    "480x480/clock": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Clock",
-          "file": "clock/Clock.png"
+          "file": "480x480/clock/Clock.png"
         }
       ]
     },
-    "crossword": {
+    "480x480/crossword": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "main",
-          "file": "crossword/main.png"
+          "file": "480x480/crossword/main.png"
         }
       ]
     },
-    "eim-01": {
-      "width": 1024,
-      "height": 600,
-      "pages": [
-        {
-          "page": "Overview",
-          "file": "eim-01/Overview.png"
-        },
-        {
-          "page": "Trends",
-          "file": "eim-01/Trends.png"
-        },
-        {
-          "page": "Alarms",
-          "file": "eim-01/Alarms.png"
-        },
-        {
-          "page": "Diagnostics",
-          "file": "eim-01/Diagnostics.png"
-        },
-        {
-          "page": "Settings",
-          "file": "eim-01/Settings.png"
-        }
-      ]
-    },
-    "eim-01-480": {
+    "480x480/eim-01": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Overview",
-          "file": "eim-01-480/Overview.png"
+          "file": "480x480/eim-01/Overview.png"
         },
         {
           "page": "Trends",
-          "file": "eim-01-480/Trends.png"
+          "file": "480x480/eim-01/Trends.png"
         },
         {
           "page": "Alarms",
-          "file": "eim-01-480/Alarms.png"
+          "file": "480x480/eim-01/Alarms.png"
         },
         {
           "page": "Diagnostics",
-          "file": "eim-01-480/Diagnostics.png"
+          "file": "480x480/eim-01/Diagnostics.png"
         },
         {
           "page": "Settings",
-          "file": "eim-01-480/Settings.png"
+          "file": "480x480/eim-01/Settings.png"
         }
       ]
     },
-    "fifteen": {
+    "480x480/fifteen": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Menu",
-          "file": "fifteen/Menu.png"
+          "file": "480x480/fifteen/Menu.png"
         },
         {
           "page": "Game",
-          "file": "fifteen/Game.png"
+          "file": "480x480/fifteen/Game.png"
         },
         {
           "page": "Options",
-          "file": "fifteen/Options.png"
+          "file": "480x480/fifteen/Options.png"
         },
         {
           "page": "Solved",
-          "file": "fifteen/Solved.png"
+          "file": "480x480/fifteen/Solved.png"
         }
       ]
     },
-    "forecast": {
+    "480x480/forecast": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Forecast",
-          "file": "forecast/Forecast.png"
+          "file": "480x480/forecast/Forecast.png"
         },
         {
           "page": "Place",
-          "file": "forecast/Place.png"
+          "file": "480x480/forecast/Place.png"
         },
         {
           "page": "Style",
-          "file": "forecast/Style.png"
+          "file": "480x480/forecast/Style.png"
         },
         {
           "page": "Night",
-          "file": "forecast/Night.png"
+          "file": "480x480/forecast/Night.png"
         }
       ]
     },
-    "frog": {
+    "480x480/frog": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Menu",
-          "file": "frog/Menu.png"
+          "file": "480x480/frog/Menu.png"
         },
         {
           "page": "Game",
-          "file": "frog/Game.png"
+          "file": "480x480/frog/Game.png"
         },
         {
           "page": "Options",
-          "file": "frog/Options.png"
+          "file": "480x480/frog/Options.png"
         },
         {
           "page": "GameOver",
-          "file": "frog/GameOver.png"
+          "file": "480x480/frog/GameOver.png"
         }
       ]
     },
-    "ftp-server": {
+    "480x480/ftp-server": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Server",
-          "file": "ftp-server/Server.png"
+          "file": "480x480/ftp-server/Server.png"
         }
       ]
     },
-    "ha-panel": {
+    "480x480/ha-panel": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Panel",
-          "file": "ha-panel/Panel.png"
+          "file": "480x480/ha-panel/Panel.png"
         }
       ]
     },
-    "orbit": {
+    "480x480/orbit": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Menu",
-          "file": "orbit/Menu.png"
+          "file": "480x480/orbit/Menu.png"
         },
         {
           "page": "Game",
-          "file": "orbit/Game.png"
+          "file": "480x480/orbit/Game.png"
         },
         {
           "page": "Options",
-          "file": "orbit/Options.png"
+          "file": "480x480/orbit/Options.png"
         },
         {
           "page": "GameOver",
-          "file": "orbit/GameOver.png"
+          "file": "480x480/orbit/GameOver.png"
         }
       ]
     },
-    "photo-frame": {
+    "480x480/photo-frame": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Frame",
-          "file": "photo-frame/Frame.png"
+          "file": "480x480/photo-frame/Frame.png"
         },
         {
           "page": "Options",
-          "file": "photo-frame/Options.png"
+          "file": "480x480/photo-frame/Options.png"
         },
         {
           "page": "Upload",
-          "file": "photo-frame/Upload.png"
+          "file": "480x480/photo-frame/Upload.png"
         }
       ]
     },
-    "sandwich-tower": {
+    "480x480/sandwich-tower": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Menu",
-          "file": "sandwich-tower/Menu.png"
+          "file": "480x480/sandwich-tower/Menu.png"
         },
         {
           "page": "Game",
-          "file": "sandwich-tower/Game.png"
+          "file": "480x480/sandwich-tower/Game.png"
         },
         {
           "page": "Options",
-          "file": "sandwich-tower/Options.png"
+          "file": "480x480/sandwich-tower/Options.png"
         },
         {
           "page": "GameOver",
-          "file": "sandwich-tower/GameOver.png"
+          "file": "480x480/sandwich-tower/GameOver.png"
         }
       ]
     },
-    "settings": {
+    "480x480/settings": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "Welcome",
-          "file": "settings/Welcome.png"
+          "file": "480x480/settings/Welcome.png"
         },
         {
           "page": "Networks",
-          "file": "settings/Networks.png"
+          "file": "480x480/settings/Networks.png"
         },
         {
           "page": "Add",
-          "file": "settings/Add.png"
+          "file": "480x480/settings/Add.png"
         },
         {
           "page": "Display",
-          "file": "settings/Display.png"
+          "file": "480x480/settings/Display.png"
         },
         {
           "page": "Start",
-          "file": "settings/Start.png"
+          "file": "480x480/settings/Start.png"
         }
       ]
     },
-    "simon": {
-      "width": 1024,
-      "height": 600,
-      "pages": [
-        {
-          "page": "main",
-          "file": "simon/main.png"
-        }
-      ]
-    },
-    "snake": {
-      "width": 1024,
-      "height": 600,
-      "pages": [
-        {
-          "page": "main",
-          "file": "snake/main.png"
-        }
-      ]
-    },
-    "star-guard": {
+    "480x480/star-guard": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "main",
-          "file": "star-guard/main.png"
+          "file": "480x480/star-guard/main.png"
         }
       ]
     },
-    "sysmon": {
-      "width": 1024,
-      "height": 600,
-      "pages": [
-        {
-          "page": "main",
-          "file": "sysmon/main.png"
-        }
-      ]
-    },
-    "tictactoe": {
-      "width": 1024,
-      "height": 600,
-      "pages": [
-        {
-          "page": "main",
-          "file": "tictactoe/main.png"
-        }
-      ]
-    },
-    "weather": {
+    "480x480/weather": {
       "width": 480,
       "height": 480,
       "pages": [
         {
           "page": "main",
-          "file": "weather/main.png"
+          "file": "480x480/weather/main.png"
         },
         {
           "page": "settings",
-          "file": "weather/settings.png"
+          "file": "480x480/weather/settings.png"
         }
       ]
     }

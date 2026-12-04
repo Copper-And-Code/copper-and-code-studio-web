@@ -1,5 +1,5 @@
 {
-  "block-drop": {
+  "1024x600/block-drop": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -22,7 +22,7 @@
     ],
     "folder": "Block-Drop-web"
   },
-  "breakout": {
+  "1024x600/breakout": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -44,7 +44,7 @@
     ],
     "folder": "Breakout-web"
   },
-  "c64-keyboard": {
+  "1024x600/c64-keyboard": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -65,7 +65,7 @@
     ],
     "folder": "C64-Keyboard-web"
   },
-  "clock": {
+  "1024x600/clock": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -87,7 +87,7 @@
     ],
     "folder": "Clock-web"
   },
-  "crossword": {
+  "1024x600/crossword": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -112,28 +112,7 @@
     ],
     "folder": "Crossword-web"
   },
-  "eim-01": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "EIM-01-Ecosystem-Industrial-Monitor-web"
-  },
-  "eim-01-480": {
+  "1024x600/eim-01": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -153,9 +132,9 @@
       "micropython.mjs",
       "micropython.wasm"
     ],
-    "folder": "EIM-01-Ecosistema-Industrial-Monitor-web"
+    "folder": "EIM-01-Ecosystem-Industrial-Monitor-web"
   },
-  "fifteen": {
+  "1024x600/fifteen": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -178,7 +157,7 @@
     ],
     "folder": "Fifteen-web"
   },
-  "forecast": {
+  "1024x600/forecast": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -200,30 +179,7 @@
     ],
     "folder": "Forecast-web"
   },
-  "frog": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/cac_settings.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/lms_buzzer.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Frog-web"
-  },
-  "ftp-server": {
+  "1024x600/ftp-server": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -247,7 +203,7 @@
     ],
     "folder": "FTP-Server-web"
   },
-  "ha-panel": {
+  "1024x600/ha-panel": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -276,7 +232,352 @@
     ],
     "folder": "HA-Panel-web"
   },
-  "orbit": {
+  "1024x600/photo-frame": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/photo_web.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Photo-Frame-web"
+  },
+  "1024x600/settings": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Settings-web"
+  },
+  "1024x600/simon": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Simon-web"
+  },
+  "1024x600/snake": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Snake-web"
+  },
+  "1024x600/sysmon": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/sysinfo.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "System-Monitor-web"
+  },
+  "1024x600/tictactoe": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "TicTacToe-web"
+  },
+  "480x480/block-drop": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Block-Drop-web"
+  },
+  "480x480/clock": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Clock-web"
+  },
+  "480x480/crossword": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "game/words_en.mpy",
+      "game/words_it.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Crossword-web"
+  },
+  "480x480/eim-01": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "EIM-01-Ecosistema-Industrial-Monitor-web"
+  },
+  "480x480/fifteen": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Fifteen-web"
+  },
+  "480x480/forecast": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Forecast-web"
+  },
+  "480x480/frog": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Frog-web"
+  },
+  "480x480/ftp-server": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/ftp_app.mpy",
+      "game/ftp_server.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "FTP-Server-web"
+  },
+  "480x480/ha-panel": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/ha_app.mpy",
+      "game/ha_entities.mpy",
+      "game/ha_notify.mpy",
+      "game/ha_sound.mpy",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/native_api.mpy",
+      "game/native_noise.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "HA-Panel-web"
+  },
+  "480x480/orbit": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -299,7 +600,7 @@
     ],
     "folder": "Orbit-web"
   },
-  "photo-frame": {
+  "480x480/photo-frame": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -321,6 +622,96 @@
       "micropython.wasm"
     ],
     "folder": "Photo-Frame-web"
+  },
+  "480x480/sandwich-tower": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Sandwich-Tower-web"
+  },
+  "480x480/settings": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Settings-web"
+  },
+  "480x480/star-guard": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/cac_settings.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Star-Guard-web"
+  },
+  "480x480/weather": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/forecast.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/lvgl-bindings.txt",
+      "licenses/lvgl-micropython.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Weather-web"
   },
   "program:shell": {
     "files": [
@@ -349,182 +740,5 @@
       "system/lms_web_boot.py"
     ],
     "folder": "shell-web"
-  },
-  "sandwich-tower": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/cac_settings.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/lms_buzzer.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Sandwich-Tower-web"
-  },
-  "settings": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/cac_settings.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Settings-web"
-  },
-  "simon": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/lms_buzzer.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Simon-web"
-  },
-  "snake": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/lms_buzzer.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Snake-web"
-  },
-  "star-guard": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/cac_settings.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/lms_buzzer.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Star-Guard-web"
-  },
-  "sysmon": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/main.mpy",
-      "game/sysinfo.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "System-Monitor-web"
-  },
-  "tictactoe": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "TicTacToe-web"
-  },
-  "weather": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/forecast.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/lvgl-bindings.txt",
-      "licenses/lvgl-micropython.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Weather-web"
   }
 }

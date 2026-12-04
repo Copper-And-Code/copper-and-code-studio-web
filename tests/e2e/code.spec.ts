@@ -106,8 +106,10 @@ test('the Code tab: a new module, its syntax error, Start stops on it, the Error
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'snake');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: snake/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/snake');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/snake/project.json',
+  );
   await page.getByTestId('tab-code').click();
   await expect(page.getByTestId('code-object')).toHaveValue('module');
 
@@ -153,8 +155,10 @@ test('a traceback in the simulator becomes a row of Errors that opens the line',
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'tictactoe');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: tictactoe/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/tictactoe');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/tictactoe/project.json',
+  );
   await page.getByTestId('tab-code').click();
   await page.getByRole('button', { name: 'New Python Module…' }).click();
   await dialog(page).locator('#text').fill('boom');
@@ -344,8 +348,10 @@ test('a Python module from the project tree: opened, renamed with the question o
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'snake');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: snake/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/snake');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/snake/project.json',
+  );
   // made from the menu of the Python Modules branch
   await page.getByTestId('modules').click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'New Python Module…' }).click();

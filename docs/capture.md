@@ -272,7 +272,7 @@ such as Playwright's `[data-capture="toolbox"]` finds them.
 | Name                                                                 | Control                                                                            |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `menu-<menu>`                                                        | a menu of the menu bar: `menu-file`, `menu-run`, …                                 |
-| `menu-<menu>.<item>[.<item>]`                                        | its items: `menu-run.start`, `menu-file.open-example.fifteen`                      |
+| `menu-<menu>.<item>[.<item>]`                                        | its items: `menu-run.start`, `menu-file.open-example.480x480-fifteen`              |
 | `tab-<id>`                                                           | a tab of the centre: `tab-code`, a page's tab                                      |
 | `toolbox`                                                            | the Toolbox                                                                        |
 | `project-tree`                                                       | the project tree                                                                   |
@@ -355,6 +355,9 @@ New Python Module… and New File… ask a name (`dialog.field.name`, or
 - **1**, a fix (2026-11-22): with `zoom=` other than 1 the IDE was that many times as tall as the
   window, and the page scrolled, because a CSS zoom scales `vh` and `vw` too (the limits of the
   dialogs and menus as well); now it fills the window at every zoom.
+- **1**, upstream `v0.9.5` (2026-12-04): nothing of the contract moved. Upstream keeps its
+  examples in a folder for each screen size, so an example of File → Open Example is named by
+  its folder: `menu-file.open-example.480x480-fifteen` (it was `menu-file.open-example.fifteen`).
 
 Tested by `tests/e2e/capture.spec.ts` on Chromium, Firefox and WebKit: with
 `capture=1&clock=manual&seed=1` the fifteen runs 60 steps of 33 ms, with Play tapped, and two runs

@@ -9,7 +9,7 @@ import type { CodeState, MappedError } from '../../src/app/code.ts';
 import { inProcessBridge } from './in-process.ts';
 import { ROOT } from './pyodide-node.mjs';
 
-const SNAKE = readFileSync(join(ROOT, 'upstream/examples/snake/project.json'));
+const SNAKE = readFileSync(join(ROOT, 'upstream/examples/1024x600/snake/project.json'));
 
 describe('code and modules', () => {
   let python: PythonBridge;

@@ -4,7 +4,7 @@
     {
       "name": "resolution-adapt",
       "manual": "7. Resolution: Common 240×240, Adapt",
-      "example": "fifteen",
+      "example": "480x480/fifteen",
       "steps": [
         {
           "resolution": [
@@ -18,7 +18,7 @@
     {
       "name": "resolution-stretch-unlinks-board",
       "manual": "7. Resolution: Common 480×480, Stretch, the board unlinked",
-      "example": "breakout",
+      "example": "1024x600/breakout",
       "steps": [
         {
           "resolution": [
@@ -32,7 +32,7 @@
     {
       "name": "resolution-keep",
       "manual": "7. Resolution: Custom 800×480, Leave them where they are: each page remembers its resolution",
-      "example": "weather",
+      "example": "480x480/weather",
       "steps": [
         {
           "resolution": [
@@ -46,7 +46,7 @@
     {
       "name": "resolution-keep-then-rotate",
       "manual": "7. Resolution: Custom 800×480, Leave them where they are; then Rotate, Adapt",
-      "example": "weather",
+      "example": "480x480/weather",
       "steps": [
         {
           "resolution": [
@@ -67,7 +67,7 @@
     {
       "name": "pages-add-initial-delete",
       "manual": "Project menu: Add Page, Set Initial Page on it, Delete Page",
-      "example": "weather",
+      "example": "480x480/weather",
       "steps": [
         {
           "addPage": true
@@ -83,7 +83,7 @@
     {
       "name": "properties",
       "manual": "5. Widgets: Properties panel values, a multiple selection, a new name that the handlers follow, the Events tab",
-      "example": "fifteen",
+      "example": "480x480/fifteen",
       "steps": [
         {
           "select": [
@@ -161,7 +161,7 @@
     {
       "name": "editing",
       "manual": "6. Drawing the page: place from the Toolbox (a click, a drop, into a container), move with the keys, resize, duplicate, cut and paste, align, distribute, the order, delete; 7. Adapt Page to Resolution",
-      "example": "fifteen",
+      "example": "480x480/fifteen",
       "steps": [
         {
           "page": "Menu"
@@ -280,7 +280,7 @@
     {
       "name": "code",
       "manual": "8. Writing code: an Object and its Procedure, a handler made by typing it, a page's handler, the general code",
-      "example": "fifteen",
+      "example": "480x480/fifteen",
       "steps": [
         {
           "code": [
@@ -315,7 +315,7 @@
     {
       "name": "project-settings",
       "manual": "7. Resolution: Project → Project Settings…, a board profile and its resolution, Adapt",
-      "example": "weather",
+      "example": "480x480/weather",
       "steps": [
         {
           "projectSettings": [
@@ -328,7 +328,7 @@
     {
       "name": "fonts",
       "manual": "5. Fonts: … next to font, a .ttf file; fontSize at any size; the page drawn with it",
-      "example": "weather",
+      "example": "480x480/weather",
       "frame": "main",
       "steps": [
         {
@@ -353,7 +353,7 @@
     {
       "name": "images",
       "manual": "5. Images: an Image, … next to src, a picture file; it becomes part of the project",
-      "example": "weather",
+      "example": "480x480/weather",
       "frame": "main",
       "steps": [
         {

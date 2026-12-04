@@ -1,27 +1,27 @@
 {
-  "upstreamVersion": "0.9.4",
+  "upstreamVersion": "0.9.5",
   "frames": {
-    "breakout": {
+    "1024x600/breakout": {
       "page": "main",
       "width": 1024,
       "height": 600
     },
-    "fifteen": {
+    "480x480/fifteen": {
       "page": "Menu",
       "width": 480,
       "height": 480
     },
-    "simon": {
+    "1024x600/simon": {
       "page": "main",
       "width": 1024,
       "height": 600
     },
-    "snake": {
+    "1024x600/snake": {
       "page": "main",
       "width": 1024,
       "height": 600
     },
-    "tictactoe": {
+    "1024x600/tictactoe": {
       "page": "main",
       "width": 1024,
       "height": 600

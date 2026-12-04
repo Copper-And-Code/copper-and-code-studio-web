@@ -39,7 +39,7 @@ describe('simulator preparation', () => {
   });
 
   it.skipIf(!existsSync(GOLDENS))('generates the open project as upstream does', async () => {
-    const project = readFileSync(join(ROOT, 'upstream/examples/snake/project.json'));
+    const project = readFileSync(join(ROOT, 'upstream/examples/1024x600/snake/project.json'));
     await python.writeFile('/ws/test/snake.json', new Uint8Array(project));
     await python.call('doc_open', '/ws/test/snake.json');
     const generated = await python.call<{
@@ -49,7 +49,7 @@ describe('simulator preparation', () => {
       height: number;
       board: string;
     }>('sim_project');
-    const expected = walk(join(GOLDENS, 'snake/py')).sort();
+    const expected = walk(join(GOLDENS, '1024x600/snake/py')).sort();
     expect(generated.files).toEqual(expected);
     expect([generated.width, generated.height, generated.board]).toEqual([
       1024,
@@ -58,7 +58,9 @@ describe('simulator preparation', () => {
     ]);
     for (const name of expected) {
       const data = await python.readFile(`${generated.directory}/${name}`);
-      expect(decode(data), name).toBe(readFileSync(join(GOLDENS, 'snake/py', name), 'utf8'));
+      expect(decode(data), name).toBe(
+        readFileSync(join(GOLDENS, '1024x600/snake/py', name), 'utf8'),
+      );
     }
   });
 

@@ -74,7 +74,7 @@ test('an example changed, saved in the workspace, is still changed after a reloa
 
 test('a folder exported as a zip and imported again has the same bytes', async ({ page }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'snake');
+  await menu(page, 'File', 'Open Example', '1024x600/snake');
   await menu(page, 'File', 'Save As…');
   await chooseFolder(page, 'zipped', true);
   await expect(dialog(page).locator('#name')).toHaveValue('project.json');

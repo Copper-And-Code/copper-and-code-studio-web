@@ -57,14 +57,17 @@ def main(argv):
         return True
 
     mpy_cross_path = mpy_cross
-    for path in sorted((UPSTREAM / "examples").glob("*/project.json")):
+    examples = UPSTREAM / "examples"
+    # from v0.9.5 in a folder for each screen size: the name is the folder, as 480x480/fifteen
+    for path in sorted(examples.rglob("project.json")):
+        name = path.parent.relative_to(examples).as_posix()
         budget.compile_python = upstream_compile
         result = budget.measure_budget(Project.load(path))
         budget.compile_python = by_name
         named = budget.measure_budget(Project.load(path))
         result["flashByName"] = named["flash"] if named else None
-        index["budgets"][path.parent.name] = result
-        print(path.parent.name, result)
+        index["budgets"][name] = result
+        print(name, result)
     (out / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8", newline="\n")
     return 0
 

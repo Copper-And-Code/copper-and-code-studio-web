@@ -14,8 +14,10 @@ async function start(page: Page) {
 async function openWeather(page: Page) {
   await page.getByRole('menubar').getByRole('menuitem', { name: 'File', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Open Example', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'weather', exact: true }).click();
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: weather/project.json');
+  await page.getByRole('menuitem', { name: '480x480/weather', exact: true }).click();
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 480x480/weather/project.json',
+  );
 }
 
 /** What the browser's focus is on, inside the shadow roots: its role and name. */

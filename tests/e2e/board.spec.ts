@@ -31,8 +31,10 @@ const ESP32 = 'ESP32-4848S040 (480×480)';
  * simulator from its next tag on; the board items of the Device menu need a board target.
  */
 async function openOnBoard(page: Page) {
-  await menu(page, 'File', 'Open Example', 'weather');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: weather/project.json');
+  await menu(page, 'File', 'Open Example', '480x480/weather');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 480x480/weather/project.json',
+  );
   await page
     .getByRole('menubar')
     .getByRole('menuitem', { name: /^Run on: / })
@@ -446,8 +448,10 @@ test('the board row of the Files panel stays in sight beside a long project tree
   await page.setViewportSize({ width: 1600, height: 1000 });
   await plugBoard(page, { width: 1024, height: 600 });
   await start(page);
-  await menu(page, 'File', 'Open Example', 'eim-01');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: eim-01/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/eim-01');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/eim-01/project.json',
+  );
   const refresh = page
     .locator('lms-files-panel.board-files')
     .getByRole('button', { name: 'Refresh' });

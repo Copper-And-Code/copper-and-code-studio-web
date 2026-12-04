@@ -27,7 +27,8 @@ from copper_and_code_studio.build import preview  # noqa: E402
 from copper_and_code_studio.build.visual import rgb565_to_rgb, write_png  # noqa: E402
 from copper_and_code_studio.core.model import Project  # noqa: E402
 
-GAMES = ("breakout", "fifteen", "simon", "snake", "tictactoe")
+# the folder under examples/: from v0.9.5 in a folder for each screen size
+GAMES = ("1024x600/breakout", "480x480/fifteen", "1024x600/simon", "1024x600/snake", "1024x600/tictactoe")
 
 
 def initial_page(project):
@@ -58,6 +59,7 @@ def main(argv):
         if frames[0] != frames[1]:
             raise SystemExit(f"{name}: the first frame changes between two runs")
         width, height = project.display.width, project.display.height
+        (out / f"{name}.png").parent.mkdir(parents=True, exist_ok=True)
         write_png(out / f"{name}.png", rgb565_to_rgb(frames[0]), width, height)
         index["frames"][name] = {"page": project.pages[page].name, "width": width, "height": height}
         print(f"{name}: page {project.pages[page].name}, {width}x{height}")

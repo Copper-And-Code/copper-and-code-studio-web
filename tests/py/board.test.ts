@@ -172,7 +172,7 @@ json.dumps({p["id"]: portable_profile(p) for p in ProfileStore().profiles()})
 
   it('uploads the open project as upstream does', async () => {
     const board = await plug({ width: 480, height: 480 });
-    copyIn(py, join(ROOT, 'upstream/examples/weather'), '/ws/weather');
+    copyIn(py, join(ROOT, 'upstream/examples/480x480/weather'), '/ws/weather');
     const bridge = py.pyimport('lms_bridge').call as (method: string, json: string) => string;
     const opened = JSON.parse(bridge('doc_open', JSON.stringify(['/ws/weather/project.json']))) as {
       ok: boolean;

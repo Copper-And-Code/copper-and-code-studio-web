@@ -67,7 +67,12 @@ describe.skipIf(!existsSync(FIXTURE))('web version', () => {
     return call<{ directory: string; name: string; files: string[] }>('web_build');
   }
 
-  for (const example of ['snake', 'fifteen', 'eim-01', 'weather']) {
+  for (const example of [
+    '1024x600/snake',
+    '480x480/fifteen',
+    '1024x600/eim-01',
+    '480x480/weather',
+  ]) {
     it(`builds ${example} with the host's files`, async () => {
       const reply = await build(example);
       expect(reply.error?.traceback ?? '').toBe('');
@@ -88,7 +93,7 @@ describe.skipIf(!existsSync(FIXTURE))('web version', () => {
   });
 
   it('reports a syntax error of the project instead of building', async () => {
-    copyIn(py, join(ROOT, 'upstream/examples/snake'), '/ws/broken');
+    copyIn(py, join(ROOT, 'upstream/examples/1024x600/snake'), '/ws/broken');
     expect(call('doc_open', '/ws/broken/project.json').ok).toBe(true);
     expect(call('code_set', 'module', null, 'def broken(:\n').ok).toBe(true);
     const plan = call<{

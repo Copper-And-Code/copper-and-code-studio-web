@@ -90,7 +90,7 @@ for (const [name, project] of Object.entries(index.projects)) {
 
 test('zoom, Fit to Window, the grid, and the preview turned off', async ({ page }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   await shownFrame(page);
   const zoom = shownPanel(page).getByTestId('zoom');
@@ -125,7 +125,7 @@ test('a new resolution: the question, the widgets adapted, one undo step, the fr
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   await shownFrame(page);
   const resolution = shownPanel(page).getByTestId('resolution');
@@ -143,7 +143,7 @@ test('a new resolution: the question, the widgets adapted, one undo step, the fr
   await menu(page, 'Edit', 'Undo');
   await expect(resolution).toContainText('480×480');
   const back = await shownFrame(page);
-  const expected = readPng(new URL('fifteen/Menu.png', FIXTURES).pathname);
+  const expected = readPng(new URL('480x480/fifteen/Menu.png', FIXTURES).pathname);
   expect(differentPixels(expected.rgb, back)).toBe(0);
 
   // Custom…: the size typed, Cancel in the question changes nothing
@@ -217,7 +217,7 @@ test('a page drawn again finds MicroPython already started, and is drawn the sam
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   const first = await shownFrame(page);
   await menu(page, 'View', 'Fit to Window');
@@ -241,7 +241,7 @@ test('a widget dragged away and back in one go leaves the page as it was drawn',
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   await menu(page, 'View', 'Fit to Window');
   const before = await shownFrame(page);
@@ -299,7 +299,7 @@ test('the copy keys: the widgets on the canvas when some are selected, the text 
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   await shownFrame(page);
   await menu(page, 'View', 'Fit to Window');
@@ -570,7 +570,7 @@ test('the canvas selects: a click, Ctrl and a click, the band, Select All, the e
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   await shownFrame(page);
   await menu(page, 'View', 'Fit to Window'); // the whole page in view
@@ -602,7 +602,7 @@ test('the project tree: pages with their widgets, the canvas follows it, compone
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await expect(page.getByTestId('page')).toHaveText(['Menu', 'Game', 'Options', 'Solved']);
   await expect(page.getByTestId('tree-widget').first()).toHaveText('beeper — buzzer');
   await page.getByTestId('tree-widget').filter({ hasText: 'board — panel' }).click();
@@ -642,7 +642,7 @@ test('the Properties panel: categories, the editors, a value refused, a name tak
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('treeitem', { name: 'menu_title — label' }).click();
   const table = page.getByTestId('properties');
   await expect(table.locator('tbody[data-category] tr.group')).toHaveText([
@@ -855,7 +855,7 @@ test('a drag moves the widgets, the real frame follows, Ctrl+Z puts them back', 
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   await page.getByRole('tab', { name: 'Menu', exact: true }).click();
   await shownFrame(page);
   await menu(page, 'View', 'Fit to Window');
@@ -899,7 +899,7 @@ test('a drag moves the widgets, the real frame follows, Ctrl+Z puts them back', 
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(props).toBe(286);
   const frame = await shownFrame(page);
-  const expected = readPng(new URL('fifteen/Menu.png', FIXTURES).pathname);
+  const expected = readPng(new URL('480x480/fifteen/Menu.png', FIXTURES).pathname);
   expect(differentPixels(expected.rgb, frame)).toBe(0);
 
   // the canvas's menu; Escape takes back a widget armed in the Toolbox
@@ -953,7 +953,7 @@ test('the Code tab: Object and Procedure, a handler made by typing, an action, a
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'fifteen');
+  await menu(page, 'File', 'Open Example', '480x480/fifteen');
   // a double click on a widget without a handler: its object, at its default event, not made yet
   await page.getByRole('treeitem', { name: 'menu_title — label' }).dblclick();
   await expect(page.getByTestId('code-object').locator('option:checked')).toHaveText(
@@ -1157,7 +1157,7 @@ test('a picture larger than the screen is made smaller, a file that is not one i
   page,
 }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'weather');
+  await menu(page, 'File', 'Open Example', '480x480/weather');
   await page.getByRole('treeitem', { name: 'current_icon — image' }).click();
   const choose = async (file: { name: string; mimeType: string; buffer: Buffer }) => {
     const chooser = page.waitForEvent('filechooser');

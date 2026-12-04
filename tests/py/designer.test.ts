@@ -30,7 +30,7 @@ describe('designer', () => {
 
   beforeEach(async () => {
     python ??= await inProcessBridge();
-    await open('eim-01');
+    await open('1024x600/eim-01');
   });
 
   it('lists the widgets of a page as rebuild places them: containers first, no components', async () => {
@@ -116,7 +116,7 @@ describe('designer', () => {
   });
 
   it('builds the project tree and the components strip as ui/main_tree.py', async () => {
-    await open('fifteen');
+    await open('480x480/fifteen');
     const tree = await python.call<DesignTree>('design_tree');
     expect(tree.pages.map((page) => page.name)).toEqual(['Menu', 'Game', 'Options', 'Solved']);
     expect(tree.pages[0]?.widgets.slice(0, 3)).toEqual([
@@ -134,7 +134,7 @@ describe('designer', () => {
   });
 
   it('adds, moves first and deletes pages, each an undo step; the last page stays', async () => {
-    await open('weather');
+    await open('480x480/weather');
     let doc = await python.call<DocState>('doc_add_page');
     expect(doc.pages.map((page) => page.name)).toEqual(['main', 'settings', 'page3']);
     expect(doc.undoText).toBe('Add Page');
@@ -159,7 +159,7 @@ describe('designer', () => {
   });
 
   it('a page added after one was deleted takes the first free name', async () => {
-    await open('weather');
+    await open('480x480/weather');
     let doc = await python.call<DocState>('doc_add_page');
     expect(doc.pages.map((page) => page.name)).toEqual(['main', 'settings', 'page3']);
     await python.call('doc_delete_page', doc.pages[0]?.id ?? '');
@@ -169,7 +169,7 @@ describe('designer', () => {
   });
 
   it('shows the properties as ui/properties/panel.py: common ones, categories, events', async () => {
-    await open('fifteen');
+    await open('480x480/fifteen');
     const one = await python.call<PropertiesView>('properties_view', ['btn_play']);
     expect(one.categories.map((category) => category.name)).toEqual([
       'Identity',
@@ -196,7 +196,7 @@ describe('designer', () => {
   });
 
   it('changes values in one undo step, refuses a bad number and a taken name', async () => {
-    await open('fifteen');
+    await open('480x480/fifteen');
     type Reply = { error: string | null; warnings: string[]; names: string[]; state: DocState };
     const height = await python.call<Reply>(
       'properties_set',
@@ -231,7 +231,7 @@ describe('designer', () => {
   });
 
   it('places, copies, aligns and orders widgets as ui/designer/scene.py', async () => {
-    await open('fifteen');
+    await open('480x480/fifteen');
     const menu = state.pages[0]?.id ?? '';
     type Created = { created: string[]; state: DocState };
     // a click on a container places the widget inside it, at the point in its coordinates
@@ -294,7 +294,7 @@ describe('designer', () => {
   });
 
   it('lists Objects and Procedures as ui/code/editor.py, and makes a handler by typing', async () => {
-    await open('fifteen');
+    await open('480x480/fifteen');
     const objects = await python.call<{ key: string; label: string }[]>('code_objects');
     expect(objects[0]).toEqual({ key: 'module', label: '(General)' });
     expect(objects.some((o) => o.key === 'page:Menu' && o.label === 'Page: Menu')).toBe(true);
@@ -345,7 +345,7 @@ describe('designer', () => {
   });
 
   it('changes the project settings and keeps profiles and blocks in the configuration folder', async () => {
-    await open('weather');
+    await open('480x480/weather');
     const view = await python.call<{
       profiles: { key: string; name: string }[];
       current: string | null;
@@ -379,7 +379,7 @@ describe('designer', () => {
   });
 
   it('measures the budget with measure_budget, mpy-cross answered by the page', async () => {
-    await open('fifteen');
+    await open('480x480/fifteen');
     const prepared = await python.call<{ jobs: { path: string; args: string[] }[] }>(
       'budget_prepare',
       null,

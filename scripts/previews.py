@@ -43,8 +43,10 @@ def main(argv):
     out = Path(argv[2]) if len(argv) > 2 else ROOT / "tests" / "fixtures" / "previews"
     preview.runtime_path = lambda: runtime  # the submodule has no native runtime of its own
     index = {"upstreamVersion": __version__, "projects": {}}
-    for path in sorted((UPSTREAM / "examples").glob("*/project.json")):
-        name = path.parent.name
+    examples = UPSTREAM / "examples"
+    # from v0.9.5 in a folder for each screen size: the name is the folder, as 480x480/fifteen
+    for path in sorted(examples.rglob("project.json")):
+        name = path.parent.relative_to(examples).as_posix()
         project = Project.load(path)
         width, height = project.display.width, project.display.height
         pages = []

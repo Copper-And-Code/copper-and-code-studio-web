@@ -1,112 +1,157 @@
 {
-  "upstreamVersion": "0.9.4",
+  "upstreamVersion": "0.9.5",
   "budgets": {
-    "block-drop": {
-      "flash": 56314,
-      "ram": 136000,
-      "flashByName": 56314
+    "1024x600/block-drop": {
+      "flash": 56631,
+      "ram": 136480,
+      "flashByName": 56631
     },
-    "breakout": {
+    "1024x600/breakout": {
       "flash": 27956,
       "ram": 48544,
       "flashByName": 27956
     },
-    "c64-keyboard": {
+    "1024x600/c64-keyboard": {
       "flash": 57401,
       "ram": 151264,
       "flashByName": 57401
     },
-    "clock": {
-      "flash": 34347,
-      "ram": 35168,
-      "flashByName": 34347
+    "1024x600/clock": {
+      "flash": 40001,
+      "ram": 41088,
+      "flashByName": 40001
     },
-    "crossword": {
-      "flash": 69060,
-      "ram": 194976,
-      "flashByName": 69060
+    "1024x600/crossword": {
+      "flash": 69386,
+      "ram": 195424,
+      "flashByName": 69386
     },
-    "eim-01": {
-      "flash": 100844,
-      "ram": 263424,
-      "flashByName": 100844
+    "1024x600/eim-01": {
+      "flash": 135938,
+      "ram": 300032,
+      "flashByName": 135938
     },
-    "eim-01-480": {
-      "flash": 125347,
-      "ram": 287488,
-      "flashByName": 125347
+    "1024x600/fifteen": {
+      "flash": 55779,
+      "ram": 55200,
+      "flashByName": 55779
     },
-    "fifteen": {
-      "flash": 17677,
-      "ram": 54528,
-      "flashByName": 17349
+    "1024x600/forecast": {
+      "flash": 105237,
+      "ram": 149600,
+      "flashByName": 105237
     },
-    "forecast": {
-      "flash": 103697,
-      "ram": 148960,
-      "flashByName": 103697
+    "1024x600/ftp-server": {
+      "flash": 33011,
+      "ram": 74048,
+      "flashByName": 33011
     },
-    "frog": {
-      "flash": 19523,
-      "ram": 63424,
-      "flashByName": 19195
+    "1024x600/ha-panel": {
+      "flash": 207775,
+      "ram": 408096,
+      "flashByName": 207775
     },
-    "ftp-server": {
-      "flash": 32626,
-      "ram": 73568,
-      "flashByName": 32626
+    "1024x600/photo-frame": {
+      "flash": 80842,
+      "ram": 2543680,
+      "flashByName": 80842
     },
-    "ha-panel": {
-      "flash": 206966,
-      "ram": 407200,
-      "flashByName": 206966
+    "1024x600/settings": {
+      "flash": 84011,
+      "ram": 107456,
+      "flashByName": 84011
     },
-    "orbit": {
-      "flash": 19995,
-      "ram": 58656,
-      "flashByName": 19667
-    },
-    "photo-frame": {
-      "flash": 73925,
-      "ram": 997408,
-      "flashByName": 73925
-    },
-    "sandwich-tower": {
-      "flash": 23319,
-      "ram": 78624,
-      "flashByName": 22991
-    },
-    "settings": {
-      "flash": 59455,
-      "ram": 83232,
-      "flashByName": 59455
-    },
-    "simon": {
+    "1024x600/simon": {
       "flash": 19208,
       "ram": 20576,
       "flashByName": 19208
     },
-    "snake": {
+    "1024x600/snake": {
       "flash": 28889,
       "ram": 19008,
       "flashByName": 28889
     },
-    "star-guard": {
-      "flash": 66716,
-      "ram": 141056,
-      "flashByName": 66716
-    },
-    "sysmon": {
+    "1024x600/sysmon": {
       "flash": 13332,
       "ram": 28736,
       "flashByName": 13332
     },
-    "tictactoe": {
+    "1024x600/tictactoe": {
       "flash": 17701,
       "ram": 28576,
       "flashByName": 17701
     },
-    "weather": {
+    "480x480/block-drop": {
+      "flash": 56531,
+      "ram": 136480,
+      "flashByName": 56531
+    },
+    "480x480/clock": {
+      "flash": 39837,
+      "ram": 40032,
+      "flashByName": 39837
+    },
+    "480x480/crossword": {
+      "flash": 69277,
+      "ram": 195424,
+      "flashByName": 69277
+    },
+    "480x480/eim-01": {
+      "flash": 134830,
+      "ram": 297184,
+      "flashByName": 134830
+    },
+    "480x480/fifteen": {
+      "flash": 17981,
+      "ram": 55168,
+      "flashByName": 17653
+    },
+    "480x480/forecast": {
+      "flash": 104886,
+      "ram": 149504,
+      "flashByName": 104886
+    },
+    "480x480/frog": {
+      "flash": 19740,
+      "ram": 63904,
+      "flashByName": 19412
+    },
+    "480x480/ftp-server": {
+      "flash": 32843,
+      "ram": 73952,
+      "flashByName": 32843
+    },
+    "480x480/ha-panel": {
+      "flash": 207761,
+      "ram": 408160,
+      "flashByName": 207761
+    },
+    "480x480/orbit": {
+      "flash": 20212,
+      "ram": 59104,
+      "flashByName": 19884
+    },
+    "480x480/photo-frame": {
+      "flash": 80670,
+      "ram": 1007680,
+      "flashByName": 80670
+    },
+    "480x480/sandwich-tower": {
+      "flash": 23536,
+      "ram": 79104,
+      "flashByName": 23208
+    },
+    "480x480/settings": {
+      "flash": 59702,
+      "ram": 83808,
+      "flashByName": 59702
+    },
+    "480x480/star-guard": {
+      "flash": 66933,
+      "ram": 141536,
+      "flashByName": 66933
+    },
+    "480x480/weather": {
       "flash": 18869,
       "ram": 42048,
       "flashByName": 18869

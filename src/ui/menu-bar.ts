@@ -13,6 +13,11 @@ export type MenuItem =
       disabled?: boolean;
       /** For e2e tests and for the keyboard: a stable name. */
       id?: string;
+      /**
+       * The item's accessible and capture name, where its label is not unique in its menu: an
+       * example of a screen size, under that size's section, is "fifteen", named 480x480/fifteen.
+       */
+      name?: string;
       action?: () => void;
       /** A submenu, built when it is opened (recent files, examples, boards). */
       items?: () => MenuItem[] | Promise<MenuItem[]>;
@@ -288,8 +293,9 @@ export class MenuBar extends LitElement {
               type="button"
               role=${item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
               aria-checked=${item.checked === undefined ? nothing : String(item.checked)}
+              aria-label=${item.name ?? nothing}
               data-id=${item.id ?? nothing}
-              data-capture=${`${path}.${captureName(item.label)}`}
+              data-capture=${`${path}.${captureName(item.name ?? item.label)}`}
               data-sub=${item.items ? '1' : nothing}
               aria-haspopup=${item.items ? 'menu' : nothing}
               aria-keyshortcuts=${item.shortcut?.replace(/Ctrl/g, 'Control') ?? nothing}

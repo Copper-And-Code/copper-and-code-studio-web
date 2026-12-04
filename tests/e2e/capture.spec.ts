@@ -23,7 +23,7 @@ async function menu(page: Page, ...path: string[]) {
 }
 
 async function openExample(page: Page, name: string) {
-  await menu(page, 'file', 'open-example', name);
+  await menu(page, 'file', 'open-example', name.replace('/', '-'));
   await expect(page.getByTestId('project-file')).toHaveText(`Examples: ${name}/project.json`);
   await page.evaluate(() => window.lmsCapture?.idle());
 }
@@ -65,7 +65,7 @@ test('the gate: 60 steps of 33 ms with seed 1 give the same frames in two runs',
   test.setTimeout(120_000);
   const query = 'capture=1&clock=manual&seed=1';
   await start(page, query);
-  await openExample(page, 'fifteen');
+  await openExample(page, '480x480/fifteen');
   const first = await steppedFrames(page);
   expect(first).toHaveLength(STEPS);
   // the tap started the game: the shuffled board is not the menu
@@ -74,7 +74,7 @@ test('the gate: 60 steps of 33 ms with seed 1 give the same frames in two runs',
 
   const second = await context.newPage();
   await start(second, query);
-  await openExample(second, 'fifteen');
+  await openExample(second, '480x480/fifteen');
   expect(await steppedFrames(second)).toEqual(first);
 });
 
@@ -89,7 +89,7 @@ test('frames and events reach the page; step() needs the manual clock', async ({
     );
     Object.assign(window, { captured: { events, frames } });
   });
-  await openExample(page, 'eim-01');
+  await openExample(page, '1024x600/eim-01');
   await menu(page, 'run', 'start');
   await expect(page.getByTestId('sim-status')).toContainText('RGB565', { timeout: 30_000 });
   await expect
@@ -198,13 +198,13 @@ test('a widget from the Toolbox lands where the click is, with the zoom of the U
   context,
 }) => {
   await start(page, 'capture=1');
-  await openExample(page, 'weather');
+  await openExample(page, '480x480/weather');
   // a point of weather's background alone, which starts at 0, 0: far from any other container
   expect(await placeLabel(page, 300, 215)).toEqual([300, 215]);
 
   const zoomed = await context.newPage();
   await start(zoomed, 'capture=1&zoom=1.4');
-  await openExample(zoomed, 'weather');
+  await openExample(zoomed, '480x480/weather');
   // the zoomed IDE fits the window: the page itself does not scroll (it was 1.4 times as tall)
   const [height, visible] = await zoomed.evaluate(() => {
     const root = document.documentElement;

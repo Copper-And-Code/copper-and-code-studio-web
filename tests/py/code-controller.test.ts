@@ -12,7 +12,7 @@ import type { Dialogs } from '../../src/ui/dialogs.ts';
 import { inProcessBridge } from './in-process.ts';
 import { ROOT } from './pyodide-node.mjs';
 
-const SNAKE = readFileSync(join(ROOT, 'upstream/examples/snake/project.json'));
+const SNAKE = readFileSync(join(ROOT, 'upstream/examples/1024x600/snake/project.json'));
 
 const prompts: Prompts = {
   unsavedChanges: async () => 'discard',

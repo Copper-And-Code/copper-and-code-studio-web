@@ -1055,3 +1055,15 @@ umlauts, as Home Assistant writes entity ids. The fonts of the board have no uml
 names the page proposes for the rooms are written as the German guide writes them ("Kueche");
 a name the person changed, and the rooms of a file, stay as they are. The link in the guides is request 18 of
 `docs/upstream-requests.md`.
+
+## The examples by screen size (upstream v0.9.5, 2026-12-04)
+
+From `v0.9.5` upstream keeps its examples in a folder for each screen size, `examples/480x480/`
+and `examples/1024x600/`, many under the same name in both (fifteen, ha-panel, settings…). The
+desktop has no menu of examples (it opens them as files); the web's File → Open Example lists
+them in one menu with a section for each size, 480x480 before 1024x600, after the projects at the
+top (demo). An item shows the example's name under its section and is named by its folder, as
+480x480/fifteen, for the accessibility tree and the capture mode, since the same name is in both
+sections. The fixtures name an example the same way (`tests/fixtures/*/index.json`, the PNGs in a
+folder for each size), and the e2e tests open it by that name. The menu has one level of
+submenus, so the sizes are sections and not submenus.

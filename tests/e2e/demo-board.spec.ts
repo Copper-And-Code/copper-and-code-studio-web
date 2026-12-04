@@ -23,8 +23,10 @@ const ESP32 = 'ESP32-4848S040 (480×480)';
 
 /** weather, with its board as the run target, as in board.spec.ts. */
 async function openOnBoard(page: Page) {
-  await menu(page, 'File', 'Open Example', 'weather');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: weather/project.json');
+  await menu(page, 'File', 'Open Example', '480x480/weather');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 480x480/weather/project.json',
+  );
   await page
     .getByRole('menubar')
     .getByRole('menuitem', { name: /^Run on: / })

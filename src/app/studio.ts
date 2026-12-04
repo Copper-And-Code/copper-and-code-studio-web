@@ -1339,25 +1339,52 @@ export class Studio {
 
   // ---- menus ----
 
+  /**
+   * The example projects: a project file at the top of examples/ (demo), a folder with its
+   * project.json, and, from upstream v0.9.5, a folder for each screen size (480x480, 1024x600)
+   * holding such folders, shown as a section of the menu.
+   */
   private async exampleItems(): Promise<MenuItem[]> {
     const examples = this.stores.get('examples');
     if (!examples) return [];
+    const item = (path: string, label: string, name?: string): MenuItem => ({
+      label,
+      ...(name ? { name } : {}),
+      id: `example:${path}`,
+      action: () => void this.session.open({ store: 'examples', path }),
+    });
+    const projects = async (folder: string) => {
+      const found: { name: string; path: string }[] = [];
+      for (const entry of await examples.list(folder)) {
+        if (entry.kind !== 'folder') continue;
+        const path = joinPath(folder, `${entry.name}/project.json`);
+        if ((await examples.read(path)) !== null) found.push({ name: entry.name, path });
+      }
+      return found;
+    };
     const items: MenuItem[] = [];
+    const sizes: { size: string; items: MenuItem[] }[] = [];
     for (const entry of await examples.list('')) {
-      const path =
-        entry.kind === 'file'
-          ? entry.name
-          : (await examples.read(`${entry.name}/project.json`)) !== null
-            ? `${entry.name}/project.json`
-            : null;
-      if (!path || !isProject(path)) continue;
-      items.push({
-        label: entry.kind === 'file' ? entry.name.replace(/\.json$/, '') : entry.name,
-        id: `example:${path}`,
-        action: () => void this.session.open({ store: 'examples', path }),
+      if (entry.kind === 'file') {
+        if (isProject(entry.name)) items.push(item(entry.name, entry.name.replace(/\.json$/, '')));
+        continue;
+      }
+      if ((await examples.read(`${entry.name}/project.json`)) !== null) {
+        items.push(item(`${entry.name}/project.json`, entry.name));
+        continue;
+      }
+      const inside = await projects(entry.name);
+      if (!inside.length) continue;
+      sizes.push({
+        size: entry.name,
+        items: inside.map((project) =>
+          item(project.path, project.name, `${entry.name}/${project.name}`),
+        ),
       });
     }
-    return items;
+    // the sizes in the order of their width: 480x480 before 1024x600
+    sizes.sort((a, b) => parseInt(a.size, 10) - parseInt(b.size, 10));
+    return [...items, ...sizes.flatMap(({ size, items }) => [{ section: size }, ...items])];
   }
 
   private async boardItems(): Promise<MenuItem[]> {

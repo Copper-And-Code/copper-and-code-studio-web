@@ -97,7 +97,7 @@ test('the zip of a game, served by a static server, runs it, with upstream files
 }) => {
   test.setTimeout(240_000);
   await start(page);
-  await buildExample(page, 'snake');
+  await buildExample(page, '1024x600/snake');
   const downloading = page.waitForEvent('download');
   await dialog(page).getByTestId('web-zip').click();
   const download = await downloading;
@@ -106,7 +106,7 @@ test('the zip of a game, served by a static server, runs it, with upstream files
   const names = Object.keys(zip).filter((name) => !name.endsWith('/'));
   expect(names.every((name) => name.startsWith('Snake-web/'))).toBe(true);
   expect(names.map((name) => name.slice('Snake-web/'.length)).sort()).toEqual(
-    expected.snake?.files,
+    expected['1024x600/snake']?.files,
   );
   // unpacked and served, in a page of its own
   const folder = mkdtempSync(join(tmpdir(), 'lms-web-'));
@@ -178,7 +178,7 @@ const reach = (target: Page | Frame) =>
 test('Open in Browser shows the game in a new tab of the IDE', async ({ page, context }) => {
   test.setTimeout(240_000);
   await start(page);
-  await buildExample(page, 'fifteen');
+  await buildExample(page, '480x480/fifteen');
   const game = await openPreview(page, context);
   expect(new URL(game.url()).pathname).toMatch(/\/preview\/Fifteen-web-[0-9a-z]+\/index\.html$/);
   await expect(game).toHaveTitle('Fifteen');

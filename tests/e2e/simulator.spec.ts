@@ -116,7 +116,7 @@ test('a program without pages of the workspace runs, and its prints reach the te
   await expect.poll(() => transcript(page)).toContain('6 * 7\r\n42\n');
 });
 
-for (const game of ['snake', 'fifteen']) {
+for (const game of ['1024x600/snake', '480x480/fifteen']) {
   test(`${game} starts, and its first frame is the desktop runtime's`, async ({ page }) => {
     await start(page);
     await menu(page, 'File', 'Open Example', game);
@@ -142,7 +142,7 @@ for (const game of ['snake', 'fifteen']) {
 // On a board these serve over the network. Until upstream v0.9.2 FTP Server and Photo Frame
 // imported `socket` when they started, and stopped there: the browser's runtime has none (upstream
 // request 15). HA Panel (v0.9.4) runs with invented values, without its server for Home Assistant.
-for (const example of ['ftp-server', 'photo-frame', 'ha-panel']) {
+for (const example of ['480x480/ftp-server', '480x480/photo-frame', '480x480/ha-panel']) {
   test(`${example} starts without sockets, and draws its first screen`, async ({ page }) => {
     await start(page);
     await menu(page, 'File', 'Open Example', example);
@@ -174,9 +174,9 @@ test('an app reads a file next to its project.json in the simulator', async ({ p
     const examples = studio?.stores.get('examples');
     const workspace = studio?.stores.get('workspace');
     if (!examples || !workspace) throw new Error('no stores');
-    for (const entry of await examples.list('ha-panel')) {
+    for (const entry of await examples.list('480x480/ha-panel')) {
       if (entry.kind !== 'file') continue;
-      const data = await examples.read(`ha-panel/${entry.name}`);
+      const data = await examples.read(`480x480/ha-panel/${entry.name}`);
       if (data) await workspace.write(`panel/${entry.name}`, data);
     }
     // a light that is not an entity id: the app says so, naming the file it read
@@ -195,8 +195,10 @@ test('an app reads a file next to its project.json in the simulator', async ({ p
 
 test('the key that starts a project lets its Buzzer play', async ({ page }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', 'simon');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: simon/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/simon');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/simon/project.json',
+  );
   const tones = () =>
     page.evaluate(() => {
       const player = window.lmsStudio.studio?.run?.simulator.tones;
@@ -222,8 +224,10 @@ test('Start when mpy-cross could not be loaded says why, and starts once it can 
     down ? route.abort() : route.continue(),
   );
   await start(page);
-  await menu(page, 'File', 'Open Example', 'snake');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: snake/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/snake');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/snake/project.json',
+  );
   await page.keyboard.press('F5');
   await expect(page.getByTestId('output')).toContainText('mpy-cross:');
   await expect(page.getByTestId('sim-frame')).toHaveCount(0);

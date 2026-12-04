@@ -50,8 +50,10 @@ test('offline after the first load: the IDE opens, a project opens, the simulato
 
   await context.setOffline(true);
   await start(page);
-  await menu(page, 'File', 'Open Example', 'snake');
-  await expect(page.getByTestId('project-file')).toHaveText('Examples: snake/project.json');
+  await menu(page, 'File', 'Open Example', '1024x600/snake');
+  await expect(page.getByTestId('project-file')).toHaveText(
+    'Examples: 1024x600/snake/project.json',
+  );
   await page.keyboard.press('F5');
   await expect(page.getByTestId('sim-status')).toContainText('RGB565', { timeout: 60_000 });
   await expect(page.getByTestId('sim-frame')).toBeVisible();
