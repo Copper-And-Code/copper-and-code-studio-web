@@ -34,7 +34,11 @@ class FakeCaches {
 interface Listeners {
   install(event: { waitUntil(done: Promise<unknown>): void }): void;
   activate(event: { waitUntil(done: Promise<unknown>): void }): void;
-  message(event: { data: unknown }): void;
+  message(event: {
+    data: unknown;
+    ports?: { postMessage(answer: unknown): void }[];
+    waitUntil?(done: Promise<unknown>): void;
+  }): void;
   fetch(event: {
     request: { method: string; url: string; mode: string };
     respondWith(reply: Promise<Response>): void;
@@ -44,7 +48,11 @@ interface Listeners {
 let loads = 0;
 
 /** The worker of a deploy with these files, on a host that serves `served` (path → text). */
-async function worker(files: Record<string, string>, served: Record<string, string | number>) {
+async function worker(
+  files: Record<string, string>,
+  served: Record<string, string | number>,
+  tabs = 1,
+) {
   const caches = new FakeCaches();
   const fetched: string[] = [];
   const listeners = {} as Listeners;
@@ -52,12 +60,16 @@ async function worker(files: Record<string, string>, served: Record<string, stri
     registration: { scope: SCOPE },
     addEventListener: (type: keyof Listeners, listener: never) => (listeners[type] = listener),
     skipWaiting: vi.fn(async () => {}),
-    clients: { claim: vi.fn(async () => {}) },
+    clients: {
+      claim: vi.fn(async () => {}),
+      matchAll: vi.fn(async () => Array.from({ length: tabs }, () => ({}))),
+    },
   };
   vi.stubGlobal('self', self);
   vi.stubGlobal('caches', caches);
   vi.stubGlobal('__LMS_FILES__', files);
   vi.stubGlobal('__LMS_VERSION__', 'v2');
+  vi.stubGlobal('__LMS_RELEASE__', 'v9.9.9');
   vi.stubGlobal('fetch', async (url: string | { url: string }, init?: { cache?: string }) => {
     const address = typeof url === 'string' ? url : url.url;
     fetched.push(`${init?.cache ?? 'request'}:${address.slice(SCOPE.length)}`);
@@ -180,6 +192,36 @@ describe('the service worker: taking over and answering', () => {
     expect(sw.self.skipWaiting).not.toHaveBeenCalled();
     sw.listeners.message({ data: 'skip-waiting' });
     expect(sw.self.skipWaiting).toHaveBeenCalledOnce();
+  });
+
+  /** The worker's answer to a message sent with a port, once what it waits for is done. */
+  async function ask(sw: Awaited<ReturnType<typeof worker>>, data: string) {
+    const answers: unknown[] = [];
+    let done: Promise<unknown> = Promise.resolve();
+    sw.listeners.message({
+      data,
+      ports: [{ postMessage: (answer) => answers.push(answer) }],
+      waitUntil: (promise) => {
+        done = promise;
+      },
+    });
+    await done;
+    return answers;
+  }
+
+  it('names the upstream tag of its deploy', async () => {
+    const sw = await worker(FILES, SERVED);
+    expect(await ask(sw, 'release')).toEqual(['v9.9.9']);
+    expect(sw.self.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it('takes over for a page that opens only when no other tab of the IDE is open', async () => {
+    const alone = await worker(FILES, SERVED, 1);
+    expect(await ask(alone, 'take-over-if-alone')).toEqual([true]);
+    expect(alone.self.skipWaiting).toHaveBeenCalledOnce();
+    const two = await worker(FILES, SERVED, 2);
+    expect(await ask(two, 'take-over-if-alone')).toEqual([false]);
+    expect(two.self.skipWaiting).not.toHaveBeenCalled();
   });
 
   it('answers the files of the deploy from its cache, the page for the site itself', async () => {

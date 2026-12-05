@@ -59,7 +59,8 @@ export class AppShell extends LitElement {
     workbench: { state: true },
     design: { state: true },
     deviceStatus: { state: true },
-    applyUpdate: { state: true },
+    newVersion: { state: true },
+    updateHidden: { state: true },
   };
 
   python: PythonBridge | undefined;
@@ -75,8 +76,13 @@ export class AppShell extends LitElement {
   bottom: BottomTab = 'output';
   /** The board's connection, in the status bar (device_status). */
   deviceStatus = '';
-  /** A new version of the IDE is cached: reloads into it (src/pwa/pwa.ts). */
-  applyUpdate: (() => void) | null = null;
+  /**
+   * A new version of the IDE (src/pwa/pwa.ts): its upstream tag, or '', and, once it is cached,
+   * what reloads into it; downloading until then.
+   */
+  newVersion: { release: string; apply: (() => void) | null } | null = null;
+  /** The banner of the update closed with its ×: it shows again when the update is ready. */
+  updateHidden = false;
   /** Counts the changes of the studio's tabs, files and errors, to render them again. */
   workbench = 0;
   private errorCount = 0;
@@ -257,13 +263,30 @@ export class AppShell extends LitElement {
       flex: 0 1 auto;
       min-height: 0;
     }
-    footer .update {
-      color: var(--text);
+    .update {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px -8px -4px;
+      padding: 6px 12px;
+      background: var(--accent);
+      color: var(--on-accent);
     }
-    footer .update button {
+    .update span {
+      flex: 1;
+    }
+    .update button {
       font: inherit;
+      padding: 2px 12px;
+      color: var(--on-accent);
+      background: transparent;
+      border: 1px solid var(--on-accent);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .update button.close {
       padding: 0 8px;
-      margin-left: 4px;
+      border-color: transparent;
     }
     .budget.level-1 {
       color: #b26a00;
@@ -672,6 +695,53 @@ export class AppShell extends LitElement {
     super.disconnectedCallback();
     for (const stop of this.unsubscribe) stop();
     this.unsubscribe = [];
+  }
+
+  /** For src/pwa/pwa.ts: a new version is downloading. */
+  updateFound(release: string): void {
+    if (this.newVersion?.apply) return;
+    this.newVersion = { release, apply: null };
+  }
+
+  /** For src/pwa/pwa.ts: a new version is cached, and apply() reloads into it. */
+  updateReady(apply: () => void, release: string): void {
+    this.newVersion = { release: release || this.newVersion?.release || '', apply };
+    this.updateHidden = false;
+  }
+
+  private renderUpdate() {
+    const update = this.newVersion;
+    if (!update || this.updateHidden) return nothing;
+    const release = update.release;
+    let text: string;
+    if (update.apply) {
+      text = release
+        ? tr('The version {release} of the IDE is ready.', { release })
+        : tr('A new version of the IDE is ready.');
+    } else {
+      text = release
+        ? tr('Downloading the version {release} of the IDE…', { release })
+        : tr('Downloading a new version of the IDE…');
+    }
+    return html`<div class="update" data-testid="update" role="status">
+      <span>${text}</span>
+      ${
+        update.apply
+          ? html`<button type="button" @click=${() => update.apply?.()}>
+              ${tr('Update now')}
+            </button>`
+          : nothing
+      }
+      <button
+        type="button"
+        class="close"
+        aria-label=${tr('Close')}
+        title=${tr('Close')}
+        @click=${() => (this.updateHidden = true)}
+      >
+        ×
+      </button>
+    </div>`;
   }
 
   /** For src/pwa/pwa.ts: the IDE works offline now. */
@@ -1126,6 +1196,7 @@ export class AppShell extends LitElement {
       <header>
         <h1 class="visually-hidden">Copper and Code Studio Web</h1>
         <lms-menu-bar label=${tr('Main menu')} .menus=${this.menus()}></lms-menu-bar>
+        ${this.renderUpdate()}
       </header>
       <main>
         <section class="left" aria-label=${tr('Project tree')}>
@@ -1288,16 +1359,6 @@ ${this.outputText}</pre>
         ${
           this.deviceStatus
             ? html`<span data-testid="device-status">${this.deviceStatus}</span>`
-            : nothing
-        }
-        ${
-          this.applyUpdate
-            ? html`<span class="update" data-testid="update" role="status"
-                >${tr('A new version of the IDE is ready.')}
-                <button type="button" @click=${() => this.applyUpdate?.()}>
-                  ${tr('Reload')}
-                </button></span
-              >`
             : nothing
         }
         <span data-testid="python-status" data-capture="python-status" role="status"

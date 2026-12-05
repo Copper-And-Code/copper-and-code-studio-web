@@ -1,6 +1,6 @@
 // Phase 8 gate: with the network turned off after the first load, the IDE opens, a project opens,
-// and the simulator runs. Also: a new deploy is offered as an update and taken on Reload, and
-// Chromium finds the site installable.
+// and the simulator runs. Also: a new deploy is offered as an update and taken on Update now,
+// taken by itself when the IDE opens again, and Chromium finds the site installable.
 import { createServer, type Server } from 'node:http';
 import { cpSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,6 +13,8 @@ import { expect, test } from './fixtures.ts';
 test.use({ serviceWorkers: 'allow' });
 
 const ROOT = join(import.meta.dirname, '..', '..');
+/** The banner of an update ready, with the upstream tag of the deploy. */
+const READY = /^The version v\d+\.\d+\.\d+ of the IDE is ready\.$/;
 
 async function start(page: Page, url = './') {
   await page.goto(url);
@@ -104,7 +106,7 @@ async function serveCopy(): Promise<{ folder: string; server: Server; url: strin
   return { folder, server, url: `http://127.0.0.1:${port}${BASE}` };
 }
 
-test('a new deploy is offered as an update, and Reload takes it', async ({ page }) => {
+test('a new deploy is offered as an update, and Update now takes it', async ({ page }) => {
   test.setTimeout(240_000);
   const site = await serveCopy();
   try {
@@ -120,9 +122,24 @@ test('a new deploy is offered as an update, and Reload takes it', async ({ page 
       await (await navigator.serviceWorker.getRegistration())?.update();
     });
     const update = page.getByTestId('update');
-    await expect(update).toContainText('A new version of the IDE is ready.', { timeout: 60_000 });
+    await expect(update.locator('span')).toHaveText(READY, { timeout: 60_000 });
+    // under the menus, not in the status bar
+    await expect(page.locator('header [data-testid="update"]')).toBeVisible();
+    // the × hides it until the next update
+    await update.getByRole('button', { name: 'Close' }).click();
+    await expect(update).toHaveCount(0);
+    // ready again, as a check that finds the same worker: the banner shows again
+    await page.evaluate(() => {
+      const shell = document.querySelector('lms-app') as unknown as {
+        updateReady(apply: () => void, release: string): void;
+        newVersion: { apply: () => void } | null;
+      };
+      const apply = shell.newVersion?.apply;
+      if (apply) shell.updateReady(apply, '');
+    });
+    await expect(update.locator('span')).toHaveText(READY);
     const reloaded = page.waitForEvent('load');
-    await update.getByRole('button', { name: 'Reload' }).click();
+    await update.getByRole('button', { name: 'Update now' }).click();
     await reloaded;
     await page.waitForFunction(() => window.lmsStudio?.started !== undefined);
     await page.evaluate(() => window.lmsStudio.started);
@@ -136,7 +153,7 @@ test('a new deploy is offered as an update, and Reload takes it', async ({ page 
   }
 });
 
-test('with two tabs open, Reload in one leaves a Reload that works in the other', async ({
+test('with two tabs open, Update now in one leaves one that works in the other', async ({
   page,
   context,
 }) => {
@@ -154,24 +171,66 @@ test('with two tabs open, Reload in one leaves a Reload that works in the other'
       await (await navigator.serviceWorker.getRegistration())?.update();
     });
     for (const tab of [page, other]) {
-      await expect(tab.getByTestId('update')).toContainText('A new version', { timeout: 60_000 });
+      await expect(tab.getByTestId('update').locator('span')).toHaveText(READY, {
+        timeout: 60_000,
+      });
     }
     const first = page.waitForEvent('load');
-    await page.getByTestId('update').getByRole('button', { name: 'Reload' }).click();
+    await page.getByTestId('update').getByRole('button', { name: 'Update now' }).click();
     await first;
     await page.waitForFunction(() => window.lmsStudio?.started !== undefined);
     await expect(page.getByTestId('update')).toHaveCount(0);
 
-    // the new worker took the other tab over without reloading it: its Reload still has to work
+    // the new worker took the other tab over without reloading it: its button still has to work
     // (it waited for a change of worker that had already happened)
     await expect(other.getByTestId('update')).toBeVisible();
     const second = other.waitForEvent('load', { timeout: 30_000 });
-    await other.getByTestId('update').getByRole('button', { name: 'Reload' }).click();
+    await other.getByTestId('update').getByRole('button', { name: 'Update now' }).click();
     await second;
     await other.waitForFunction(() => window.lmsStudio?.started !== undefined);
     await other.evaluate(() => window.lmsStudio.started);
     expect((await cached(other)).names).toEqual([`lms-app-${version}`]);
     await expect(other.getByTestId('update')).toHaveCount(0);
+  } finally {
+    site.server.close();
+    rmSync(site.folder, { recursive: true, force: true });
+  }
+});
+
+test('a new deploy downloaded before is taken when the IDE opens again, if no other tab is open', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000);
+  const site = await serveCopy();
+  try {
+    await start(page, site.url);
+    const before = await cached(page);
+    writeFileSync(join(site.folder, 'deployed.txt'), 'the next deploy\n');
+    const { version } = serviceWorker(site.folder);
+    await page.evaluate(async () => {
+      await (await navigator.serviceWorker.getRegistration())?.update();
+    });
+    await expect(page.getByTestId('update').locator('span')).toHaveText(READY, { timeout: 60_000 });
+
+    // with a second tab open, which could have unsaved changes, opening asks as before
+    const other = await context.newPage();
+    await start(other, site.url);
+    await expect(other.getByTestId('update').locator('span')).toHaveText(READY, {
+      timeout: 30_000,
+    });
+    // not taken over: the cache of the old deploy is still there, beside the new one
+    expect((await cached(other)).names).toContain(before.names[0]);
+    await other.close();
+
+    // alone, a reload (which keeps the old worker in the browser) takes the new version by itself
+    await page.reload();
+    await page.waitForFunction(() => window.lmsStudio?.started !== undefined);
+    await page.evaluate(() => window.lmsStudio.started);
+    await expect
+      .poll(async () => (await cached(page)).names, { timeout: 30_000 })
+      .toEqual([`lms-app-${version}`]);
+    await expect(page.getByTestId('update')).toHaveCount(0);
   } finally {
     site.server.close();
     rmSync(site.folder, { recursive: true, force: true });

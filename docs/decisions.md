@@ -426,10 +426,25 @@ checkout).
   of caching a mix.
 - **Registered once Python is ready**, so the 23 MB cached for offline use do not slow the first
   start.
-- **The update is offered, never forced.** A new deploy installs beside the old one and waits;
-  the status bar says "A new version of the IDE is ready." with Reload. Reload asks the browser's
-  own question when there are unsaved changes (`beforeunload`). An hourly check, and one when the
-  tab is shown again, ask the host for a new `sw.js` (`updateViaCache: 'none'`).
+- **The update is offered, never forced.** A new deploy installs beside the old one and waits.
+  Update now asks the browser's own question when there are unsaved changes (`beforeunload`).
+  A check every 15 minutes, and one when the tab is shown again, ask the host for a new `sw.js`
+  (`updateViaCache: 'none'`).
+- **The update in a banner under the menus, with its version** (2026-12-05). The owner opened the
+  site and saw 0.9.4 after 0.9.6 was deployed: the IDE opens the deploy it has cached, and the
+  notice, a line at the right of the status bar, came only once the new deploy was downloaded,
+  and went unseen. Now a banner says "Downloading the version v0.9.6 of the IDE…" while the new
+  deploy downloads, then "The version v0.9.6 of the IDE is ready." with Update now; its × hides it
+  until the next update is ready. The version is the upstream tag of the deploy, which its
+  `sw.js` answers to the message `release` (`scripts/sw-plugin.mjs` reads it from
+  `python/bundle.json`); a worker of a deploy before this one does not answer, and the banner
+  says "a new version".
+- **A version downloaded in an earlier visit is taken when the IDE opens**, before Python starts
+  (`updateAtStart` in `src/pwa/pwa.ts`). A reload of the page keeps the old worker, so the new one
+  would wait for ever behind it. The page asks the waiting worker `take-over-if-alone`, and it
+  takes over only when no other tab of the IDE is open, as another tab could have unsaved
+  changes; with another tab the banner offers it as before. Not forced in the middle of work: an
+  IDE already open only gets the banner.
 - **The icons are drawn from upstream's SVG** with Qt by `scripts/icons.py`, as upstream's
   `packaging/make_icon.sh` draws its `icon.ico`; the PNGs are committed. The maskable one draws the
   icon in the middle 80 % on its own background colour.

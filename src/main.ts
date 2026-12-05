@@ -3,7 +3,7 @@ import { applyCaptureLook, installCapture } from './capture/api.ts';
 import { captureOptions } from './capture/options.ts';
 import { PythonBridge } from './py/bridge.ts';
 import { language } from './i18n/tr.ts';
-import { registerApp } from './pwa/pwa.ts';
+import { registerApp, updateAtStart } from './pwa/pwa.ts';
 import { Settings } from './storage/settings.ts';
 import { installTextSizes } from './ui/text-size.ts';
 import './ui/app-shell.ts';
@@ -12,6 +12,9 @@ document.documentElement.lang = language();
 // Settings → Text Size, before the first paint
 installTextSizes();
 if (captureOptions.enabled) applyCaptureLook();
+// a new version downloaded in an earlier visit: taken now, before anything starts, when no other
+// tab of the IDE is open; the page reloads into it and this one goes no further
+if (!captureOptions.enabled && (await updateAtStart())) await new Promise(() => {});
 
 // The UI starts at once; Python loads in its worker meanwhile.
 const python = new PythonBridge();
@@ -48,7 +51,8 @@ if (shell) {
   // once Python has started, so the files cached for offline use do not slow the first load
   const pwa = () =>
     void registerApp({
-      updateReady: (apply) => (shell.applyUpdate = apply),
+      updateFound: (release) => shell.updateFound(release),
+      updateReady: (apply, release) => shell.updateReady(apply, release),
       offlineReady: () => shell.offlineReady(),
     });
   // capture mode: no update offered in the middle of a recording

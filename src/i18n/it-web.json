@@ -165,5 +165,9 @@
   "The key of your file is kept.": "La chiave del tuo file resta quella.",
   "No entity ticked: the panel would show its examples.": "Nessuna entità spuntata: il pannello mostrerebbe i suoi esempi.",
   "Download ha_panel.json": "Scarica ha_panel.json",
-  "Put it at the top of the SD card of the panel, or send it with Studio (Device → Upload Files…, folder /sd), then restart the panel. With its key, the file is private: keep it out of shared folders and repositories.": "Mettilo nella cartella principale della scheda SD del pannello, o invialo con Studio (Dispositivo → Carica file…, cartella /sd), poi riavvia il pannello. Con la sua chiave il file è riservato: tienilo fuori da cartelle condivise e repository."
+  "Put it at the top of the SD card of the panel, or send it with Studio (Device → Upload Files…, folder /sd), then restart the panel. With its key, the file is private: keep it out of shared folders and repositories.": "Mettilo nella cartella principale della scheda SD del pannello, o invialo con Studio (Dispositivo → Carica file…, cartella /sd), poi riavvia il pannello. Con la sua chiave il file è riservato: tienilo fuori da cartelle condivise e repository.",
+  "The version {release} of the IDE is ready.": "La versione {release} dell'IDE è pronta.",
+  "Downloading the version {release} of the IDE…": "Scarico la versione {release} dell'IDE…",
+  "Downloading a new version of the IDE…": "Scarico una nuova versione dell'IDE…",
+  "Update now": "Aggiorna ora"
 }

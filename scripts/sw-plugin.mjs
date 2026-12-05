@@ -31,12 +31,27 @@ export function siteFiles(folder) {
   return files;
 }
 
+/** The upstream tag of the build, from the bundle's manifest: the version the IDE shows. */
+function releaseOf(folder) {
+  try {
+    return (
+      JSON.parse(readFileSync(join(folder, 'python', 'bundle.json'), 'utf8')).upstream?.tag ?? ''
+    );
+  } catch {
+    return '';
+  }
+}
+
 export function serviceWorker(folder) {
   const files = siteFiles(folder);
   const version = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 16);
   const source = readFileSync(TEMPLATE, 'utf8')
     .replace('const FILES = __LMS_FILES__;', `const FILES = ${JSON.stringify(files, null, 1)};`)
-    .replace('const VERSION = __LMS_VERSION__;', `const VERSION = ${JSON.stringify(version)};`);
+    .replace('const VERSION = __LMS_VERSION__;', `const VERSION = ${JSON.stringify(version)};`)
+    .replace(
+      'const RELEASE = __LMS_RELEASE__;',
+      `const RELEASE = ${JSON.stringify(releaseOf(folder))};`,
+    );
   if (source.includes('= __LMS_')) throw new Error('src/pwa/sw.js: a placeholder was not replaced');
   writeFileSync(join(folder, 'sw.js'), source);
   return { version, count: Object.keys(files).length };

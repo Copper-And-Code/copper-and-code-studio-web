@@ -1,4 +1,4 @@
-/* global __LMS_FILES__, __LMS_VERSION__ */
+/* global __LMS_FILES__, __LMS_VERSION__, __LMS_RELEASE__ */
 // The IDE's service worker (phase 8). The build (scripts/sw-plugin.mjs) puts the list of every file
 // of the deploy, each with its sha256, in place of __LMS_FILES__, and writes this file as sw.js at
 // the site's root. Every file goes into a cache of the deploy, so the IDE opens, opens projects and
@@ -7,11 +7,15 @@
 // and the upstream bundle change only with their pins.
 //
 // A new deploy installs beside the old one and waits; the page offers to reload (src/pwa/pwa.ts)
-// and asks it to take over with the message 'skip-waiting'.
+// and asks it to take over with the message 'skip-waiting'. A page that opens while it waits asks
+// with 'take-over-if-alone': it takes over only when no other tab of the IDE is open, which could
+// have unsaved changes. 'release' answers the upstream tag of the deploy, for the page to name it.
 
 /** @type {Record<string, string>} path under the site → sha256 */
 const FILES = __LMS_FILES__;
 const VERSION = __LMS_VERSION__;
+/** The upstream tag of this deploy, as the IDE names its version (v0.9.6). */
+const RELEASE = __LMS_RELEASE__;
 const PREFIX = 'lms-app-';
 const CACHE = PREFIX + VERSION;
 const HASH = 'x-lms-sha256';
@@ -84,7 +88,19 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+  const port = event.ports?.[0];
   if (event.data === 'skip-waiting') void self.skipWaiting();
+  else if (event.data === 'release') port?.postMessage(RELEASE);
+  else if (event.data === 'take-over-if-alone') {
+    event.waitUntil(
+      (async () => {
+        const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        const alone = tabs.length <= 1;
+        port?.postMessage(alone);
+        if (alone) await self.skipWaiting();
+      })(),
+    );
+  }
 });
 
 self.addEventListener('fetch', (event) => {
