@@ -3,7 +3,7 @@
 Each feature of the desktop Copper and Code Studio is **done**, **partial** (what is missing) or **not
 started**. A feature is marked only as far as a test or the owner has verified it.
 
-Upstream: the submodule in `upstream/` points to the tag `v0.9.5`.
+Upstream: the submodule in `upstream/` points to the tag `v0.9.6`.
 
 ## Features
 
@@ -111,14 +111,14 @@ desktop IDE is in progress.
 
 `tests/py/upstream-tests.mjs` runs upstream's whole pytest suite in Pyodide under Node, with
 upstream's dependencies apart from Qt (pyserial 3.5, mpremote 1.29.0) and its test tools
-(pytest 9.0.2, hypothesis 6.170.14). In Pyodide on `v0.9.5`, 4 December 2026; on the host on
+(pytest 9.0.2, hypothesis 6.170.14). In Pyodide on `v0.9.6`, 5 December 2026; on the host on
 `v0.7.0`, 14 November 2026 (not run again since):
 
 |                                                                 | Pyodide               | Host, CPython 3.11 without Qt |
 | --------------------------------------------------------------- | --------------------- | ----------------------------- |
-| passed                                                          | 933                   | 641                           |
+| passed                                                          | 939                   | 641                           |
 | skipped (a native runtime, LVGL, Wine or `mpy-cross` not built) | 280                   | 248                           |
-| excluded                                                        | 29 files and 56 tests |                               |
+| excluded                                                        | 29 files and 55 tests |                               |
 | failed outside the exclusions                                   | **0**                 |                               |
 
 Every exclusion is listed with its reason in `tests/py/exclusions.json`:
@@ -140,6 +140,7 @@ Every exclusion is listed with its reason in `tests/py/exclusions.json`:
 - 2 tests of the photo converter of `examples/photo-frame`, a program for the PC that imports
   PySide6;
 - 1 test of `examples/ha-panel` that runs the native runtime without the `@needs_runtime` mark
-  of the others in its file (upstream request 17);
-- 1 test of `cac_settings.home()`, which is `/sd` only on Linux, macOS and Windows: Pyodide's
-  `sys.platform` is `emscripten`, so it answers as a board would (upstream request 19).
+  of the others in its file (upstream request 17).
+
+The test of `cac_settings.home()` excluded on `v0.9.5` runs again from `v0.9.6`, which takes
+Pyodide's `emscripten` and the simulator's `webassembly` for a PC (upstream request 19).

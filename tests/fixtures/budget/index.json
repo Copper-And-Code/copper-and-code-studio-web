@@ -1,10 +1,10 @@
 {
-  "upstreamVersion": "0.9.5",
+  "upstreamVersion": "0.9.6",
   "budgets": {
     "1024x600/block-drop": {
-      "flash": 56631,
-      "ram": 136480,
-      "flashByName": 56631
+      "flash": 56677,
+      "ram": 136608,
+      "flashByName": 56677
     },
     "1024x600/breakout": {
       "flash": 27956,
@@ -17,49 +17,49 @@
       "flashByName": 57401
     },
     "1024x600/clock": {
-      "flash": 40001,
-      "ram": 41088,
-      "flashByName": 40001
+      "flash": 40047,
+      "ram": 41216,
+      "flashByName": 40047
     },
     "1024x600/crossword": {
-      "flash": 69386,
-      "ram": 195424,
-      "flashByName": 69386
+      "flash": 69432,
+      "ram": 195552,
+      "flashByName": 69432
     },
     "1024x600/eim-01": {
-      "flash": 135938,
-      "ram": 300032,
-      "flashByName": 135938
+      "flash": 135984,
+      "ram": 300160,
+      "flashByName": 135984
     },
     "1024x600/fifteen": {
-      "flash": 55779,
-      "ram": 55200,
-      "flashByName": 55779
+      "flash": 55825,
+      "ram": 55360,
+      "flashByName": 55825
     },
     "1024x600/forecast": {
-      "flash": 105237,
-      "ram": 149600,
-      "flashByName": 105237
+      "flash": 105283,
+      "ram": 149728,
+      "flashByName": 105283
     },
     "1024x600/ftp-server": {
-      "flash": 33011,
-      "ram": 74048,
-      "flashByName": 33011
+      "flash": 33057,
+      "ram": 74176,
+      "flashByName": 33057
     },
     "1024x600/ha-panel": {
-      "flash": 207775,
-      "ram": 408096,
-      "flashByName": 207775
+      "flash": 207821,
+      "ram": 408224,
+      "flashByName": 207821
     },
     "1024x600/photo-frame": {
-      "flash": 80842,
-      "ram": 2543680,
-      "flashByName": 80842
+      "flash": 80888,
+      "ram": 2543936,
+      "flashByName": 80888
     },
     "1024x600/settings": {
-      "flash": 84011,
-      "ram": 107456,
-      "flashByName": 84011
+      "flash": 84057,
+      "ram": 107584,
+      "flashByName": 84057
     },
     "1024x600/simon": {
       "flash": 19208,
@@ -82,74 +82,74 @@
       "flashByName": 17701
     },
     "480x480/block-drop": {
-      "flash": 56531,
-      "ram": 136480,
-      "flashByName": 56531
+      "flash": 56577,
+      "ram": 136608,
+      "flashByName": 56577
     },
     "480x480/clock": {
-      "flash": 39837,
-      "ram": 40032,
-      "flashByName": 39837
+      "flash": 39883,
+      "ram": 40160,
+      "flashByName": 39883
     },
     "480x480/crossword": {
-      "flash": 69277,
-      "ram": 195424,
-      "flashByName": 69277
+      "flash": 69323,
+      "ram": 195552,
+      "flashByName": 69323
     },
     "480x480/eim-01": {
-      "flash": 134830,
-      "ram": 297184,
-      "flashByName": 134830
+      "flash": 134876,
+      "ram": 297344,
+      "flashByName": 134876
     },
     "480x480/fifteen": {
-      "flash": 17981,
-      "ram": 55168,
-      "flashByName": 17653
+      "flash": 18027,
+      "ram": 55296,
+      "flashByName": 17699
     },
     "480x480/forecast": {
-      "flash": 104886,
-      "ram": 149504,
-      "flashByName": 104886
+      "flash": 104932,
+      "ram": 149632,
+      "flashByName": 104932
     },
     "480x480/frog": {
-      "flash": 19740,
-      "ram": 63904,
-      "flashByName": 19412
+      "flash": 19786,
+      "ram": 64032,
+      "flashByName": 19458
     },
     "480x480/ftp-server": {
-      "flash": 32843,
-      "ram": 73952,
-      "flashByName": 32843
+      "flash": 32889,
+      "ram": 74080,
+      "flashByName": 32889
     },
     "480x480/ha-panel": {
-      "flash": 207761,
-      "ram": 408160,
-      "flashByName": 207761
+      "flash": 207807,
+      "ram": 408288,
+      "flashByName": 207807
     },
     "480x480/orbit": {
-      "flash": 20212,
-      "ram": 59104,
-      "flashByName": 19884
+      "flash": 20258,
+      "ram": 59264,
+      "flashByName": 19930
     },
     "480x480/photo-frame": {
-      "flash": 80670,
-      "ram": 1007680,
-      "flashByName": 80670
+      "flash": 80716,
+      "ram": 1007936,
+      "flashByName": 80716
     },
     "480x480/sandwich-tower": {
-      "flash": 23536,
-      "ram": 79104,
-      "flashByName": 23208
+      "flash": 23582,
+      "ram": 79232,
+      "flashByName": 23254
     },
     "480x480/settings": {
-      "flash": 59702,
-      "ram": 83808,
-      "flashByName": 59702
+      "flash": 59748,
+      "ram": 83936,
+      "flashByName": 59748
     },
     "480x480/star-guard": {
-      "flash": 66933,
-      "ram": 141536,
-      "flashByName": 66933
+      "flash": 66979,
+      "ram": 141664,
+      "flashByName": 66979
     },
     "480x480/weather": {
       "flash": 18869,

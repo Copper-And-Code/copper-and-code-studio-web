@@ -24,7 +24,7 @@ tagged.
 | 16  | A web loader that takes its files from the page         | done in `v0.9.2`              |
 | 17  | `@needs_runtime` on a test of the HA Panel              | proposed                      |
 | 18  | A link to the page that writes `ha_panel.json`          | done upstream (`47b665d`)     |
-| 19  | `cac_settings` on the web: the browser is a PC          | proposed                      |
+| 19  | `cac_settings` on the web: the browser is a PC          | done in `v0.9.6`              |
 
 ---
 
@@ -442,4 +442,5 @@ the projects of the examples.
 **Test.** `tests/test_cac_settings.py` with `sys.platform` set to `"webassembly"` and to
 `"emscripten"` by `monkeypatch`: `home()` is `/sd` and `path()` `cac_settings.json`, as on Linux.
 
-**State on 4 December 2026.** Proposed; the owner delivers it to the desktop agent.
+**State on 5 December 2026.** Done in `v0.9.6` (PR #3 of upstream): `PC_PLATFORMS` has
+`webassembly` and `emscripten`. The web IDE moved to `v0.9.6` and no longer excludes the test.
