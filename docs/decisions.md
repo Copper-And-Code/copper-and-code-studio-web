@@ -1100,3 +1100,28 @@ which are no longer on GitHub. The LVGL inside is the same commit (9.5.0, `85aa6
 - **The licence texts of the runtime** name omnipython-lvgl in place of the two of the old
   binding: in `runtime/licenses/`, in the web versions of a game (`tests/fixtures/web/files.json`),
   in `THIRD-PARTY.txt` and in `THIRD_PARTY.md`.
+
+## LVGL 9.6 in the simulator (upstream v0.9.9, 2026-12-07)
+
+Upstream `v0.9.8` moved its runtimes to LVGL 9.6 (omnipython-lvgl 9.6.3, from the fork
+Copper-And-Code/omnipython-lvgl); `v0.9.9` added the fix of `lv.obj()` before a display
+(`v9.6.3-cac.1`, `2e14f26`). The web went from `v0.9.7` to `v0.9.9` directly: `v0.9.8` crashed the
+runtime on that line, which the budget runs as soon as it is typed. For the web:
+
+- **The runtime asset changed** (`lms-web-runtime-v0.9.9.zip`, sha256 `44d2513…`, 2798103 bytes;
+  `micropython.wasm` 6.9 MB against 6.0 MB); `scripts/pack-runtime.mjs` on the desktop checkout's
+  `runtime/out-web` gives it byte for byte. `mpy-cross` is the same as in `v0.9.7`.
+- **The fixtures drawn by LVGL were made again**: small scaled pictures are smoothed a little
+  differently, so most frames and previews moved by a few pixels; the RAM of every example grew by
+  32 to 384 bytes, the flash did not move; LVGL's own Montserrat fonts (`src/font/`) changed, and
+  the web's converter is still within upstream's parity of them. LVGL 9.6 keeps its built-in font
+  files in `src/font/` and moved `Montserrat-Medium.ttf` to `scripts/generators/built_in_font/`
+  (the same bytes as the copy in `tests/fixtures/fonts/`).
+- **Upstream request 13 is done**: `lv.obj()` at the top of the general code raises
+  `RuntimeError: LVGL could not create the object: is there a display?`, in the budget's hidden
+  simulator and in Run, and the page goes on answering (`tests/e2e/authoring.spec.ts`). Any other
+  LVGL assertion raises `RuntimeError: LVGL assert failed at <file>:<line>` (omnipython-lvgl's
+  `LV_ASSERT_HANDLER` for MicroPython), and the same test checks one in `lv_observer.c`.
+- **Install Firmware offers the boards' `v0.1.12`**, the `RELEASE` of upstream's
+  `device/firmware.py`; `tests/e2e/install-firmware.spec.ts` now reads that number from the
+  submodule instead of writing it.

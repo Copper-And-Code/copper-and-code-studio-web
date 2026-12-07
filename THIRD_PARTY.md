@@ -74,8 +74,8 @@ serves their licence texts in `runtime/licenses/`, as upstream's web build does.
 
 ### Test fixtures
 
-| Component                                                                                                         | Licence                   | Use                                 |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------- |
-| Montserrat Medium (`tests/fixtures/fonts/Montserrat-Medium.ttf`), the file LVGL ships in `scripts/built_in_font/` | SIL Open Font License 1.1 | the reference of the font converter |
+| Component                                                                                                                    | Licence                   | Use                                 |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------- |
+| Montserrat Medium (`tests/fixtures/fonts/Montserrat-Medium.ttf`), the file LVGL ships in `scripts/generators/built_in_font/` | SIL Open Font License 1.1 | the reference of the font converter |
 
 The full list of transitive development packages is in `pnpm-lock.yaml`.

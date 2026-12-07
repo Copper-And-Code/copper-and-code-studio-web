@@ -18,7 +18,7 @@ tagged.
 | 10  | No swap interval before the main loop                   | proposed                      |
 | 11  | Removing the folder a program ran from                  | proposed                      |
 | 12  | The web IDE's texts in `it.json`                        | proposed                      |
-| 13  | An LVGL assertion that does not spin in the web runtime | proposed                      |
+| 13  | An LVGL assertion that does not spin in the web runtime | done in `v0.9.9`              |
 | 14  | The tests of `cac_settings` on any platform             | done in `v0.9.2`              |
 | 15  | Examples that start without `socket`                    | done in `v0.9.2`              |
 | 16  | A web loader that takes its files from the page         | done in `v0.9.2`              |
@@ -273,6 +273,16 @@ phase 11 tests.
 
 **Test.** In the web runtime, `import lvgl as lv; lv.obj()` before the display exists ends with an
 error, and the page goes on answering.
+
+**Done in `v0.9.9`.** With LVGL 9.6 (`v0.9.8`) `lv.obj()` before a display no longer asserts: LVGL
+returns NULL, and the binding read it as an object, so the runtime crashed. omnipython-lvgl
+`v9.6.3-cac.1` (`2e14f26`) raises `RuntimeError: LVGL could not create the object: is there a
+display?` instead. In the browser the budget's measure and Run both end with that error, and the
+page goes on answering (`tests/e2e/authoring.spec.ts`, on the three engines). Any other assertion
+raises too: omnipython-lvgl's `lv_conf.h` makes `LV_ASSERT_HANDLER` call
+`lv_micropython_assert_failed`, which raises `RuntimeError: LVGL assert failed at <file>:<line>`
+(`while(1)` is left only to the builds that are not MicroPython). The same test checks it with
+`lv.subject_t().set_int(3)`, which asserts in `lv_observer.c`.
 
 ## 14. The tests of `cac_settings` on any platform
 

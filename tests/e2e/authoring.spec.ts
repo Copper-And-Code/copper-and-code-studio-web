@@ -322,8 +322,7 @@ test('the editor completes, closes brackets and indents the same in every take',
   await page.keyboard.press('Escape');
   await idle(page);
   expect((await editor(page))?.completion.open).toBe(false);
-  // a bracket is closed by the editor, and typed over. (Not lv.obj(): at the top of the general
-  // code, before the display exists, it halts LVGL, and in the browser the halt blocks the page.)
+  // a bracket is closed by the editor, and typed over
   for (const character of 'color_hex(') await page.keyboard.type(character);
   await idle(page);
   state = await editor(page);
@@ -387,6 +386,54 @@ test('paste() is one undo step; a program that raises gives python-error at its 
   // the check of the editor says it too, as code-checked
   const checked = await events(page, 'code-checked');
   expect(checked.at(-1)).toMatchObject({ file: 'general', errors: [] });
+});
+
+test('lv.obj() before the display and an LVGL assertion raise; the page goes on answering (upstream request 13)', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await start(page, 'capture=1&clock=manual');
+  await named(page, 'tab-code').click();
+  await page.locator('[data-capture="code-editor"] .cm-content').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  await idle(page);
+  // at the top of the general code: it runs at import, before display_driver.init()
+  await page.evaluate(() => window.lmsCapture?.paste('import lvgl as lv\n\nx = lv.obj()\n'));
+  // the budget measures it in the hidden simulator 1.5 s later; idle() waits for that measure
+  await idle(page);
+  expect(await page.evaluate(() => window.lmsStudio.studio?.budget?.budget?.flash)).toBeGreaterThan(
+    0,
+  );
+  await startRun(page, 'no-display.json');
+  await expect
+    .poll(async () => (await events(page, 'python-error')).length, { timeout: 30_000 })
+    .toBe(1);
+  const [error] = await events(page, 'python-error');
+  expect(error).toMatchObject({ file: 'general', line: 3 });
+  expect(String(error?.message)).toMatch(/RuntimeError: LVGL could not create the object/);
+  // the page still answers: back on the Code tab, the code is as it was typed
+  await named(page, 'tab-code').click();
+  await idle(page);
+  expect((await editor(page))?.text).toBe('import lvgl as lv\n\nx = lv.obj()\n');
+  // any other LVGL assertion raises too (lv_conf.h: lv_micropython_assert_failed), not a halt
+  await page.locator('[data-capture="code-editor"] .cm-content').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  const assertion = 'import lvgl as lv\n\nsubject = lv.subject_t()\nsubject.set_int(3)\n';
+  await page.evaluate((code) => window.lmsCapture?.paste(code), assertion);
+  await idle(page);
+  expect((await editor(page))?.text).toBe(assertion);
+  await menu(page, 'run', 'start');
+  await expect
+    .poll(async () => (await events(page, 'python-error')).length, { timeout: 30_000 })
+    .toBe(2);
+  const second = (await events(page, 'python-error'))[1];
+  expect(second).toMatchObject({ file: 'general', line: 4 });
+  expect(String(second?.message)).toMatch(/RuntimeError: LVGL assert failed at lv_observer\.c:\d+/);
+  await named(page, 'tab-code').click();
+  await idle(page);
+  expect((await editor(page))?.text).toBe(assertion);
 });
 
 test('a widget is moved and resized with the mouse at a zoom of the page', async ({ page }) => {

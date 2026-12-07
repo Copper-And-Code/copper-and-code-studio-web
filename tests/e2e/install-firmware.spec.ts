@@ -2,9 +2,19 @@
 // chooses the way in: esptool-js over Web Serial, DFU over WebUSB, or a copy to the drive of a UF2
 // bootloader. The ports, the USB device, the drive and the writers are fakes (the writers are
 // tested in tests/unit): no board is written here.
+import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { dfuse } from '../dfuse.ts';
 import { expect, test } from './fixtures.ts';
+
+/** The firmware release upstream was tried with (device/firmware.py RELEASE): it moves with its tags. */
+const RELEASE = /^RELEASE = "(v[\d.]+)"/m.exec(
+  readFileSync(
+    new URL('../../upstream/copper_and_code_studio/device/firmware.py', import.meta.url),
+    'utf-8',
+  ),
+)?.[1];
+if (!RELEASE) throw new Error('no RELEASE in upstream device/firmware.py');
 
 async function start(page: Page) {
   await page.goto('./');
@@ -114,11 +124,11 @@ test.describe('Install Firmware', () => {
     );
     const link = dialog.getByTestId('firmware-release');
     await expect(link).toHaveText(
-      'ESP32_4848S040-v0.1.10.bin, release v0.1.10 of the board repository',
+      `ESP32_4848S040-${RELEASE}.bin, release ${RELEASE} of the board repository`,
     );
     await expect(link).toHaveAttribute(
       'href',
-      'https://github.com/Copper-And-Code/copper-and-code-mcu-boards/releases/tag/v0.1.10',
+      `https://github.com/Copper-And-Code/copper-and-code-mcu-boards/releases/tag/${RELEASE}`,
     );
     await expect(dialog.getByRole('button', { name: 'Restart in Bootloader' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Install', exact: true }).click();
@@ -128,7 +138,7 @@ test.describe('Install Firmware', () => {
     await expect(dialog.getByRole('alert')).toHaveText(
       'other.bin: not an ESP32 image (it does not start with 0xE9)',
     );
-    await chooseFile(page, dialog, 'ESP32_4848S040-v0.1.10.bin', Buffer.alloc(4096, 0xe9));
+    await chooseFile(page, dialog, `ESP32_4848S040-${RELEASE}.bin`, Buffer.alloc(4096, 0xe9));
     await dialog.getByLabel(/Erase the whole flash first/).check();
     await dialog.getByRole('button', { name: 'Install', exact: true }).click();
 
@@ -140,7 +150,7 @@ test.describe('Install Firmware', () => {
 
     const report = page.locator('lms-dialogs dialog[open]');
     await expect(report.getByTestId('flash-state')).toHaveText(
-      'Writing ESP32_4848S040-v0.1.10.bin…',
+      `Writing ESP32_4848S040-${RELEASE}.bin…`,
     );
     await expect(report.getByTestId('flash-progress')).toHaveJSProperty('value', 2048);
     await expect(report.getByRole('button', { name: 'Close' })).toBeDisabled();
@@ -152,7 +162,7 @@ test.describe('Install Firmware', () => {
     await report.getByRole('button', { name: 'Close' }).click();
     expect(await seen(page)).toEqual([
       {
-        name: 'ESP32_4848S040-v0.1.10.bin',
+        name: `ESP32_4848S040-${RELEASE}.bin`,
         data: 4096,
         address: 0,
         erase: true,
@@ -165,7 +175,9 @@ test.describe('Install Firmware', () => {
   test('STM32: a .dfu through the DFU bootloader, after a restart in it', async ({ page }) => {
     await fakes(page);
     const dialog = await openDialog(page, 'fk743m5_xih6_1024x600');
-    await expect(dialog.getByTestId('firmware-release')).toContainText('FK743M5-XIH6-v0.1.10.dfu');
+    await expect(dialog.getByTestId('firmware-release')).toContainText(
+      `FK743M5-XIH6-${RELEASE}.dfu`,
+    );
     await expect(dialog.getByLabel(/Erase the whole flash/)).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Restart in Bootloader' }).click();
     await expect(dialog.getByTestId('firmware-said')).toHaveText(
@@ -175,7 +187,7 @@ test.describe('Install Firmware', () => {
       { address: 0x08000000, data: [1, 2, 3, 4] },
       { address: 0x08000008, data: [5] },
     ]);
-    await chooseFile(page, dialog, 'FK743M5-XIH6-v0.1.10.dfu', Buffer.from(file));
+    await chooseFile(page, dialog, `FK743M5-XIH6-${RELEASE}.dfu`, Buffer.from(file));
     await dialog.getByRole('button', { name: 'Install', exact: true }).click();
     const question = page.locator('lms-dialogs dialog[open]');
     await expect(question).toContainText('Write the firmware to the STM32 in DFU mode?');
@@ -193,7 +205,7 @@ test.describe('Install Firmware', () => {
     await fakes(page);
     const dialog = await openDialog(page, 'waveshare_rp2350_touch_lcd_4_480');
     const uf2 = Buffer.concat([Buffer.from('UF2\nWQ]\x9e', 'latin1'), Buffer.alloc(504)]);
-    await chooseFile(page, dialog, 'WAVESHARE_RP2350_TOUCH_LCD_4-v0.1.10.uf2', uf2);
+    await chooseFile(page, dialog, `WAVESHARE_RP2350_TOUCH_LCD_4-${RELEASE}.uf2`, uf2);
     await dialog.getByRole('button', { name: 'Install', exact: true }).click();
     const question = page.locator('lms-dialogs dialog[open]');
     await expect(question).toContainText(
@@ -206,7 +218,7 @@ test.describe('Install Firmware', () => {
     const files = await page.evaluate(
       () => (window as unknown as { driveFiles: Record<string, unknown> }).driveFiles,
     );
-    expect(files['WAVESHARE_RP2350_TOUCH_LCD_4-v0.1.10.uf2']).toBe(512);
+    expect(files[`WAVESHARE_RP2350_TOUCH_LCD_4-${RELEASE}.uf2`]).toBe(512);
   });
 
   test('RP2350: a folder that is not its drive is refused', async ({ page }) => {

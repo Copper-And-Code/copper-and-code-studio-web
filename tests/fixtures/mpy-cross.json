@@ -30,7 +30,7 @@
     "upstream/copper_and_code_studio/gen/gen_python.py": "236534ed5de1bd5e227e4f676824effafda19196382abdbd0149341278e7c519",
     "upstream/copper_and_code_studio/gen/identifiers.py": "449921f4292968381d84b79fe8a24e4e56d3b7a9e4fc7be9adec7bc3ecdc21f6",
     "upstream/copper_and_code_studio/gen/images.py": "9f48631d96912689881401a11bcec8996b7d8bbf5e23e981c5c2460a055c87be",
-    "upstream/copper_and_code_studio/gen/legacy_widgets.py": "9a32db7ccfc1bf358b760ccfe9753342d14110d2730e70705a8b05486df96257",
+    "upstream/copper_and_code_studio/gen/legacy_widgets.py": "a2fa7ec14a4042d4600ed1ba02e67c8e518a57ff062d9d301f7e9f949fc56a49",
     "upstream/copper_and_code_studio/gen/live.py": "2abec1174488adc1d7c9b055f1616a0d54e35f875fde7a104baedd353d7fe2c3",
     "upstream/copper_and_code_studio/gen/output/__init__.py": "8d2fe2dc80db73efaa8f4ba47617d4a6ee1ae9234adcab119c50c3eb530f908f",
     "upstream/copper_and_code_studio/gen/output/c_templates.py": "d8dbee4b6af39fe14a409cb8ccbe60bb4c3394a94feee6a87ca6ae016ccbb2e3",
@@ -389,11 +389,11 @@
     "tests/fixtures/goldens/demo/board/app_events.py": "c7290e2663777917b3d97a4ebb44e1669c642e137b25e8dd4cf7ba92f405c674",
     "tests/fixtures/goldens/demo/board/app_main.py": "b671c74155515f9294c47b5bdef72156c0a73bca7ff632d38d087cc169ae7229",
     "tests/fixtures/goldens/demo/board/board_adapter.py": "c722a2d332c3aa29d0d350259bc805c05a3e02d10a70f0c20c526fc2f06cc029",
-    "tests/fixtures/goldens/demo/board/ui.py": "644eb1412e0db39096454dd455ddf5363f289da9f8846c36c96c6f935ef6dea1",
+    "tests/fixtures/goldens/demo/board/ui.py": "df912f01ae36b5c5a1cf838465c9ca27230b54161e5092632e67e29c6c6ffa1e",
     "tests/fixtures/goldens/demo/py/app_events.py": "c7290e2663777917b3d97a4ebb44e1669c642e137b25e8dd4cf7ba92f405c674",
     "tests/fixtures/goldens/demo/py/display_driver.py": "ec0aafe7a0198f8daae9ab0425550c41d27addda54b6559fd93b535151b5d1c3",
     "tests/fixtures/goldens/demo/py/main.py": "81d2f8ac02914074e9307b0c8ec0e998636baf34443f878620cbcf188f951986",
-    "tests/fixtures/goldens/demo/py/ui.py": "644eb1412e0db39096454dd455ddf5363f289da9f8846c36c96c6f935ef6dea1"
+    "tests/fixtures/goldens/demo/py/ui.py": "df912f01ae36b5c5a1cf838465c9ca27230b54161e5092632e67e29c6c6ffa1e"
   },
   "broken": {
     "invalid.py": "Traceback (most recent call last):\n  File \"invalid.py\", line 2\nSyntaxError: invalid syntax\n",
