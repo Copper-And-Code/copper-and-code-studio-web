@@ -40,8 +40,7 @@ serves their licence texts in `runtime/licenses/`, as upstream's web build does.
 | ------------------------ | ------- |
 | MicroPython              | MIT     |
 | LVGL                     | MIT     |
-| lvgl-bindings            | MIT     |
-| lvgl-micropython         | MIT     |
+| omnipython-lvgl          | MIT     |
 | SDL2 (Emscripten's port) | Zlib    |
 
 ## Development only (not shipped)

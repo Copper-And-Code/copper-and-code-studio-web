@@ -3,7 +3,7 @@
 Each feature of the desktop Copper and Code Studio is **done**, **partial** (what is missing) or **not
 started**. A feature is marked only as far as a test or the owner has verified it.
 
-Upstream: the submodule in `upstream/` points to the tag `v0.9.6`.
+Upstream: the submodule in `upstream/` points to the tag `v0.9.7`.
 
 ## Features
 
@@ -111,12 +111,12 @@ desktop IDE is in progress.
 
 `tests/py/upstream-tests.mjs` runs upstream's whole pytest suite in Pyodide under Node, with
 upstream's dependencies apart from Qt (pyserial 3.5, mpremote 1.29.0) and its test tools
-(pytest 9.0.2, hypothesis 6.170.14). In Pyodide on `v0.9.6`, 5 December 2026; on the host on
+(pytest 9.0.2, hypothesis 6.170.14). In Pyodide on `v0.9.7`, 7 December 2026; on the host on
 `v0.7.0`, 14 November 2026 (not run again since):
 
 |                                                                 | Pyodide               | Host, CPython 3.11 without Qt |
 | --------------------------------------------------------------- | --------------------- | ----------------------------- |
-| passed                                                          | 939                   | 641                           |
+| passed                                                          | 942                   | 641                           |
 | skipped (a native runtime, LVGL, Wine or `mpy-cross` not built) | 280                   | 248                           |
 | excluded                                                        | 29 files and 55 tests |                               |
 | failed outside the exclusions                                   | **0**                 |                               |

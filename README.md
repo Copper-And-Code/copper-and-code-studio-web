@@ -9,8 +9,8 @@ page designer, code editor, simulator, board over Web Serial and publishing a ga
 It runs alongside the desktop IDE and does not replace it.
 
 > **Status: release
-> [0.9.6](https://github.com/Copper-And-Code/copper-and-code-studio-web/releases/tag/v0.9.6)
-> (2026-12-05), at upstream `v0.9.6`, whose number it takes; the first was 0.9.2.** The designer, the code editor, the simulator, the board
+> [0.9.7](https://github.com/Copper-And-Code/copper-and-code-studio-web/releases/tag/v0.9.7)
+> (2026-12-07), at upstream `v0.9.7`, whose number it takes; the first was 0.9.2.** The designer, the code editor, the simulator, the board
 > over Web Serial, the web version of a game, offline use and the Italian translation are there;
 > [`docs/status.md`](docs/status.md) says, feature by feature, what is done against the desktop
 > IDE and what was tested how. Real boards have been tried from the test bench, not yet by a

@@ -1082,3 +1082,21 @@ top (demo). An item shows the example's name under its section and is named by i
 sections. The fixtures name an example the same way (`tests/fixtures/*/index.json`, the PNGs in a
 folder for each size), and the e2e tests open it by that name. The menu has one level of
 submenus, so the sizes are sections and not submenus.
+
+## The simulator on omnipython-lvgl (upstream v0.9.7, 2026-12-07)
+
+From `v0.9.7` upstream builds its runtimes, native and WebAssembly, on omnipython-lvgl `a13f5c7`,
+the binding of the boards' firmware, instead of PyDevices' lvgl-micropython and lvgl-bindings,
+which are no longer on GitHub. The LVGL inside is the same commit (9.5.0, `85aa60d`). For the web:
+
+- **The runtime asset changed** (`lms-web-runtime-v0.9.7.zip`); `scripts/pack-runtime.mjs` on the
+  desktop checkout's `runtime/out-web` gives the release's zip byte for byte (sha256 `31b29f2…`).
+  `mpy-cross` is the same as in `v0.9.6`. `pack-runtime.mjs` writes the lock with the packed asset
+  only: the entry of the other is put back by hand.
+- **The fixtures of the native runtime did not move**: the frames and previews of every example
+  come out with the same pixels, and the budgets with the same numbers. The fonts are read from
+  omnipython-lvgl's LVGL (`scripts/fonts.py <checkout>/.reference/omnipython-lvgl/lvgl`), the same
+  source as before.
+- **The licence texts of the runtime** name omnipython-lvgl in place of the two of the old
+  binding: in `runtime/licenses/`, in the web versions of a game (`tests/fixtures/web/files.json`),
+  in `THIRD-PARTY.txt` and in `THIRD_PARTY.md`.

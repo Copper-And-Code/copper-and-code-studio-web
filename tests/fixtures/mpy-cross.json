@@ -1,5 +1,5 @@
 {
-  "version": "MicroPython v1.29.0 on 2026-11-13; mpy-cross emitting mpy v6.3",
+  "version": "MicroPython v1.29.0 on 2026-12-07; mpy-cross emitting mpy v6.3",
   "compiled": {
     "upstream/examples/480x480/ha-panel/make_icons.py": "00a8ce07d5b1f34eb5127358cf875038937880c8eec30f5d90d616c63dce0242",
     "upstream/examples/480x480/ha-panel/native_api.py": "0e01e72354e608d4ab39ab974efb6494665fb448d6ff13853f115dd5351bb2ab",

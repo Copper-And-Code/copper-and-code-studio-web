@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.6",
+  "upstreamVersion": "0.9.7",
   "budgets": {
     "1024x600/block-drop": {
       "flash": 56677,
