@@ -19,3 +19,4 @@ runtime.lock.json
 public/mpy-cross/
 tests/fixtures/budget/
 tests/fixtures/fonts/
+CODE_OF_CONDUCT.md

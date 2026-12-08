@@ -17,6 +17,8 @@ It runs alongside the desktop IDE and does not replace it.
 > person in a browser.
 
 - Site: <https://copper-and-code.github.io/copper-and-code-studio-web/>
+- Copper and Code, the IDE, the boards and their firmware:
+  <https://copper-and-code.github.io/copper-and-code/>
 - Upstream: the desktop IDE is a git submodule in `upstream/`, pinned to a tag. Its Python core
   runs in the browser through Pyodide, unchanged.
 
@@ -26,7 +28,8 @@ Current Chrome, Edge, Firefox and Safari. The board, through Web Serial, works o
 browsers: Chrome and Edge on the PC, and Chromebooks.
 
 After the first visit the IDE works offline, and the browser can install it as an app. A new
-version is offered in the status bar, with Reload.
+version is shown in a banner under the menus, with Update now; one downloaded in an earlier visit
+is taken when the IDE opens, if no other tab of the IDE is open.
 
 ## Languages
 
@@ -57,6 +60,9 @@ Node 22.12 or later, and pnpm, at the version in `package.json`.
 - [`docs/decisions.md`](docs/decisions.md): decisions and why
 - [`docs/upstream-requests.md`](docs/upstream-requests.md): changes proposed to the desktop IDE
 - [`docs/capture.md`](docs/capture.md): the capture mode, for programs that record the IDE
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to report a bug and propose a change;
+  [`SECURITY.md`](SECURITY.md): how to report a vulnerability;
+  [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 ## Licence
 

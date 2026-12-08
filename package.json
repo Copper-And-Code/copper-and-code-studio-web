@@ -1,6 +1,6 @@
 {
   "name": "copper-and-code-studio-web",
-  "version": "0.0.0",
+  "version": "0.9.9",
   "private": true,
   "description": "Copper and Code Studio Web: the visual GUI builder for MicroPython and LVGL, in the browser",
   "license": "GPL-3.0-or-later",
