@@ -10,6 +10,13 @@ function isNotFound(error: unknown): boolean {
   );
 }
 
+function isNotReadable(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'NotReadableError';
+}
+
+/** How many times a file replaced while it is read is read again (HandleStore.read). */
+const READ_ATTEMPTS = 3;
+
 export class HandleStore implements FileStore {
   readonly readOnly = false;
 
@@ -47,12 +54,17 @@ export class HandleStore implements FileStore {
     const parts = pathParts(path);
     const name = parts.pop();
     if (!name) return null;
-    try {
-      const file = await (await (await this.folder(parts)).getFileHandle(name)).getFile();
-      return new Uint8Array(await file.arrayBuffer());
-    } catch (error) {
-      if (isNotFound(error)) return null;
-      throw error;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const file = await (await (await this.folder(parts)).getFileHandle(name)).getFile();
+        return new Uint8Array(await file.arrayBuffer());
+      } catch (error) {
+        if (isNotFound(error)) return null;
+        // Chromium: the File of getFile() is a snapshot, and reading it fails with
+        // NotReadableError if a write replaced the file in between. A new snapshot reads it.
+        if (isNotReadable(error) && attempt < READ_ATTEMPTS) continue;
+        throw error;
+      }
     }
   }
 
