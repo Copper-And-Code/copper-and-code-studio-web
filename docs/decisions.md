@@ -1125,3 +1125,29 @@ runtime on that line, which the budget runs as soon as it is typed. For the web:
 - **Install Firmware offers the boards' `v0.1.12`**, the `RELEASE` of upstream's
   `device/firmware.py`; `tests/e2e/install-firmware.spec.ts` now reads that number from the
   submodule instead of writing it.
+
+## The version of package.json (2026-12-08)
+
+`package.json` said `0.0.0` while the releases take the number of the upstream tag they are built
+on (0.9.9 at upstream `v0.9.9`). It now carries that number, and `tests/unit/upstream.test.ts`
+checks that `package.json`, the release named in the README's status line and upstream's
+`__version__` in the submodule are the same. Moving the submodule to a new tag therefore changes the
+three in one commit, the one the release is tagged on. Nothing reads the version of `package.json`
+at build time: the site shows upstream's, from the submodule (`scripts/upstream-info.mjs`).
+
+**Why** one number, kept by a test, rather than `0.0.0` and a note: a reader of `package.json` (a
+licence tool, a packager) would otherwise see a version no release ever had.
+
+## The community files (2026-12-08)
+
+`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` and the issue templates for a bug and for a
+board are those of copper-and-code-studio, adapted to the browser: a report names the browser and
+whether the IDE was installed as an app; the commands are the README's suites; a change to the
+Python core, the generated code or the examples is sent to the desktop IDE, which runs here
+unchanged. `SECURITY.md` takes as its scope what only the web has (the site and its storage, the
+service worker, Web Serial and WebUSB, the page of `ha_panel.json`, a game's web version) and sends
+the rest to the repository it belongs to. `CODE_OF_CONDUCT.md` is the Contributor Covenant 2.1 as
+the desktop IDE has it, word for word, and is left out of Prettier so that it stays so.
+
+**Why** adapted rather than linked: a reader of this repository reports a problem of the browser,
+which the desktop's files do not ask about.

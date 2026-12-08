@@ -34,3 +34,22 @@ describe('upstreamInfo', () => {
     if (info.tag !== null) expect(info.tag).toBe(`v${info.version}`);
   });
 });
+
+describe('the release number', () => {
+  // A release of the web takes the number of the upstream tag it is built on (docs/decisions.md,
+  // "The version of package.json"): package.json and the README's status line say the same.
+  const version = upstreamInfo().version;
+
+  it('is the version of package.json', () => {
+    const manifest = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+    expect(manifest.version).toBe(version);
+  });
+
+  it("is the release in the README's status line, at the upstream tag of the same number", () => {
+    const status =
+      /> \*\*Status: release\s+> \[([^\]]+)\]\([^)]*\/releases\/tag\/v([^)]+)\)[\s\S]*?at upstream `v([^`]+)`/.exec(
+        readFileSync('README.md', 'utf8'),
+      );
+    expect(status?.slice(1)).toEqual([version, version, version]);
+  });
+});
