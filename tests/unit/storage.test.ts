@@ -1,5 +1,6 @@
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import { HandleStore } from '../../src/storage/handle-store.ts';
 import { MemoryStore } from '../../src/storage/memory-store.ts';
 import { addRecent, recentFiles } from '../../src/storage/recent.ts';
 import { Settings, type SettingsBackend } from '../../src/storage/settings.ts';
@@ -145,5 +146,44 @@ describe('settings', () => {
     expect(recent).toHaveLength(10);
     expect(recent[0]).toBe('5.json');
     expect(recent.filter((p) => p === '5.json')).toHaveLength(1);
+  });
+});
+
+describe('HandleStore', () => {
+  /**
+   * A folder with one file: each getFile() is a new snapshot, and the first `failures` snapshots
+   * fail as a file replaced while it was read; a snapshot that failed fails again if read again.
+   */
+  function folder(failures: number) {
+    let snapshots = 0;
+    const file = {
+      getFile: async () => {
+        const stale = ++snapshots <= failures;
+        return {
+          arrayBuffer: async () => {
+            if (stale) throw new DOMException('replaced', 'NotReadableError');
+            return new TextEncoder().encode('second').buffer;
+          },
+        };
+      },
+    };
+    const root = {
+      getFileHandle: async (name: string) => {
+        if (name !== 'notes.txt') throw new DOMException('missing', 'NotFoundError');
+        return file;
+      },
+    } as unknown as FileSystemDirectoryHandle;
+    return { store: new HandleStore('workspace', 'Workspace', root), snapshots: () => snapshots };
+  }
+
+  it('reads again a file that a write replaced while it was read', async () => {
+    const { store, snapshots } = folder(2);
+    expect(new TextDecoder().decode((await store.read('notes.txt')) ?? undefined)).toBe('second');
+    expect(snapshots()).toBe(3);
+  });
+
+  it('gives up after three reads, and a missing file is null', async () => {
+    await expect(folder(3).store.read('notes.txt')).rejects.toThrow('replaced');
+    expect(await folder(0).store.read('other.txt')).toBeNull();
   });
 });

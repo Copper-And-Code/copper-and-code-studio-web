@@ -1151,3 +1151,12 @@ the desktop IDE has it, word for word, and is left out of Prettier so that it st
 
 **Why** adapted rather than linked: a reader of this repository reports a problem of the browser,
 which the desktop's files do not ask about.
+
+## A file replaced while it is read is read again (2026-12-08)
+
+In Chromium the `File` that `FileSystemFileHandle.getFile()` returns is a snapshot: if a write
+replaces the file before the snapshot is read, `arrayBuffer()` fails with `NotReadableError`. The
+e2e test of the Files panel met it on the CI (pull request 1, a read of `notes.txt` just after it
+was replaced). `HandleStore.read` now takes a new snapshot and reads again, up to three times. A
+missing file is still `null`; any other error, and the third failure, is thrown as before
+(`tests/unit/storage.test.ts`).
