@@ -1157,5 +1157,6 @@ which the desktop's files do not ask about.
 In Chromium the `File` that `FileSystemFileHandle.getFile()` returns is a snapshot: if a write
 replaces the file before the snapshot is read, `arrayBuffer()` fails with `NotReadableError`. The
 e2e test of the Files panel met it on the CI (pull request 1, a read of `notes.txt` just after it
-was replaced). `HandleStore.read` now takes a new snapshot and reads again, up to three times; any
-other error, and the third failure, is thrown as before (`tests/unit/storage.test.ts`).
+was replaced). `HandleStore.read` now takes a new snapshot and reads again, up to three times. A
+missing file is still `null`; any other error, and the third failure, is thrown as before
+(`tests/unit/storage.test.ts`).

@@ -150,17 +150,22 @@ describe('settings', () => {
 });
 
 describe('HandleStore', () => {
-  /** A folder with one file whose first `failures` reads fail as a file replaced while read. */
+  /**
+   * A folder with one file: each getFile() is a new snapshot, and the first `failures` snapshots
+   * fail as a file replaced while it was read; a snapshot that failed fails again if read again.
+   */
   function folder(failures: number) {
-    let reads = 0;
+    let snapshots = 0;
     const file = {
-      getFile: async () => ({
-        arrayBuffer: async () => {
-          reads++;
-          if (reads <= failures) throw new DOMException('replaced', 'NotReadableError');
-          return new TextEncoder().encode('second').buffer;
-        },
-      }),
+      getFile: async () => {
+        const stale = ++snapshots <= failures;
+        return {
+          arrayBuffer: async () => {
+            if (stale) throw new DOMException('replaced', 'NotReadableError');
+            return new TextEncoder().encode('second').buffer;
+          },
+        };
+      },
     };
     const root = {
       getFileHandle: async (name: string) => {
@@ -168,13 +173,13 @@ describe('HandleStore', () => {
         return file;
       },
     } as unknown as FileSystemDirectoryHandle;
-    return { store: new HandleStore('workspace', 'Workspace', root), reads: () => reads };
+    return { store: new HandleStore('workspace', 'Workspace', root), snapshots: () => snapshots };
   }
 
   it('reads again a file that a write replaced while it was read', async () => {
-    const { store, reads } = folder(2);
+    const { store, snapshots } = folder(2);
     expect(new TextDecoder().decode((await store.read('notes.txt')) ?? undefined)).toBe('second');
-    expect(reads()).toBe(3);
+    expect(snapshots()).toBe(3);
   });
 
   it('gives up after three reads, and a missing file is null', async () => {
