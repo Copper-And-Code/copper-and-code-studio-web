@@ -38,8 +38,9 @@ pnpm goldens && pnpm test:py
 pnpm e2e
 ```
 
-The suites must pass, and a change in behaviour comes with a test. The CI runs the same suites
-on Chromium, Firefox and WebKit.
+The suites must pass, and a change in behaviour comes with a test. The CI runs lint, typecheck,
+the unit tests and the Pyodide tests once, and the end-to-end tests on Chromium, Firefox and
+WebKit each.
 
 ## Pull requests
 

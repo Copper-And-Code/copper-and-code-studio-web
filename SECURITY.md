@@ -3,7 +3,8 @@
 ## Reporting a vulnerability
 
 Report it in private, by email to **copper.e.code@gmail.com**, not in a public issue. Say what
-is affected, the browser and the version (**Help → About**), and how to reproduce it. This is a
+is affected (the IDE, the page of `ha_panel.json` or a game's web version), the browser, the
+version where there is one (**Help → About** in the IDE), and how to reproduce it. This is a
 personal project kept by one person, and there is no bounty.
 
 ## What is in scope
@@ -20,13 +21,13 @@ personal project kept by one person, and there is no bounty.
 ## What is not
 
 - The desktop IDE and the Python core that runs here unchanged (the generated code, the project
-  file, the examples): report it to
-  [copper-and-code-studio](https://github.com/Copper-And-Code/copper-and-code-studio), at the
-  same address.
-- The firmware of the boards: report it to
+  file, the examples): it belongs to
+  [copper-and-code-studio](https://github.com/Copper-And-Code/copper-and-code-studio); report it
+  by email to copper.e.code@gmail.com all the same.
+- The firmware of the boards: it belongs to
   [copper-and-code-mcu-boards](https://github.com/Copper-And-Code/copper-and-code-mcu-boards) or
-  [copper-and-code-linux-boards](https://github.com/Copper-And-Code/copper-and-code-linux-boards),
-  at the same address.
+  [copper-and-code-linux-boards](https://github.com/Copper-And-Code/copper-and-code-linux-boards);
+  report it by email to copper.e.code@gmail.com all the same.
 - Pyodide, MicroPython, LVGL, omnipython-lvgl, the browsers and the other projects this one uses:
   report to them.
 - The code a user writes in a project.
