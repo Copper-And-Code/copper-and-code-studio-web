@@ -71,5 +71,7 @@ the IDE generates for its users (generated code, a game's web folder, the runtim
 upstream's MIT terms, as described in `upstream/LICENSING.md`. Third-party components are listed
 in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-Copper and Code Studio Web is a personal project, not affiliated with or endorsed by LVGL or
-MicroPython, whose names belong to their owners.
+Copper and Code Studio Web is a personal project. Its author works at
+STMicroelectronics; the project is not part of that work, and ST does not sponsor or
+endorse it. It is not affiliated with or endorsed by LVGL or MicroPython, whose names
+belong to their owners.
