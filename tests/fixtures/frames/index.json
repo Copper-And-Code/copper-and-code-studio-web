@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.9",
+  "upstreamVersion": "0.9.10",
   "frames": {
     "1024x600/breakout": {
       "page": "main",

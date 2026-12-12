@@ -1,15 +1,15 @@
 {
-  "upstreamVersion": "0.9.9",
+  "upstreamVersion": "0.9.10",
   "budgets": {
     "1024x600/block-drop": {
-      "flash": 56677,
+      "flash": 56788,
       "ram": 136672,
-      "flashByName": 56677
+      "flashByName": 56788
     },
     "1024x600/breakout": {
-      "flash": 27956,
+      "flash": 28067,
       "ram": 48608,
-      "flashByName": 27956
+      "flashByName": 28067
     },
     "1024x600/c64-keyboard": {
       "flash": 57401,
@@ -22,9 +22,9 @@
       "flashByName": 40047
     },
     "1024x600/crossword": {
-      "flash": 69432,
+      "flash": 69543,
       "ram": 195648,
-      "flashByName": 69432
+      "flashByName": 69543
     },
     "1024x600/eim-01": {
       "flash": 135984,
@@ -32,9 +32,9 @@
       "flashByName": 135984
     },
     "1024x600/fifteen": {
-      "flash": 55825,
+      "flash": 55936,
       "ram": 55520,
-      "flashByName": 55825
+      "flashByName": 55936
     },
     "1024x600/forecast": {
       "flash": 105283,
@@ -47,9 +47,9 @@
       "flashByName": 33057
     },
     "1024x600/ha-panel": {
-      "flash": 207821,
+      "flash": 207932,
       "ram": 408320,
-      "flashByName": 207821
+      "flashByName": 207932
     },
     "1024x600/photo-frame": {
       "flash": 80888,
@@ -62,14 +62,14 @@
       "flashByName": 84057
     },
     "1024x600/simon": {
-      "flash": 19208,
+      "flash": 19319,
       "ram": 20704,
-      "flashByName": 19208
+      "flashByName": 19319
     },
     "1024x600/snake": {
-      "flash": 28889,
+      "flash": 29000,
       "ram": 19072,
-      "flashByName": 28889
+      "flashByName": 29000
     },
     "1024x600/sysmon": {
       "flash": 13332,
@@ -82,9 +82,9 @@
       "flashByName": 17701
     },
     "480x480/block-drop": {
-      "flash": 56577,
+      "flash": 56615,
       "ram": 136672,
-      "flashByName": 56577
+      "flashByName": 56615
     },
     "480x480/clock": {
       "flash": 39883,
@@ -92,9 +92,9 @@
       "flashByName": 39883
     },
     "480x480/crossword": {
-      "flash": 69323,
+      "flash": 69361,
       "ram": 195648,
-      "flashByName": 69323
+      "flashByName": 69361
     },
     "480x480/eim-01": {
       "flash": 134876,
@@ -122,9 +122,9 @@
       "flashByName": 32889
     },
     "480x480/ha-panel": {
-      "flash": 207807,
+      "flash": 207845,
       "ram": 408384,
-      "flashByName": 207807
+      "flashByName": 207845
     },
     "480x480/orbit": {
       "flash": 20258,
@@ -147,9 +147,9 @@
       "flashByName": 59748
     },
     "480x480/star-guard": {
-      "flash": 66979,
+      "flash": 67017,
       "ram": 141696,
-      "flashByName": 66979
+      "flashByName": 67017
     },
     "480x480/weather": {
       "flash": 18869,
