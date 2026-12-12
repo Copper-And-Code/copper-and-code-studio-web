@@ -1160,3 +1160,23 @@ e2e test of the Files panel met it on the CI (pull request 1, a read of `notes.t
 was replaced). `HandleStore.read` now takes a new snapshot and reads again, up to three times. A
 missing file is still `null`; any other error, and the third failure, is thrown as before
 (`tests/unit/storage.test.ts`).
+
+## Upstream v0.9.10 (2026-12-12)
+
+Upstream `v0.9.10` gives the boards the firmware `v0.1.14` (the sound of the STM32H7_CORE through
+its DAC), adds an SPDX line to the head of its Python files, and renames `mpy-lvgl-boards` to
+`copper-and-code-mcu-boards` in its texts. For the web:
+
+- **The runtime asset did not change**: `scripts/pack-runtime.mjs` on the desktop checkout's
+  `runtime/out-web` gives `lms-web-runtime-v0.9.10.zip` with the sha256 of `v0.9.9`'s
+  (`44d2513…`); upstream's `runtime/` changed only in comments, which are not in the WebAssembly.
+  `mpy-cross` is the same as well; only the tag, the asset names and the urls of
+  `runtime.lock.json` moved.
+- **The fixtures**: frames, previews and fonts have the same pixels and only the new version;
+  the flash of the 11 examples with the Buzzer block grew, by the `lms_buzzer.py` made for the
+  board: +111 bytes for the 7 at 1024×600 (the STM32H7_CORE V1.3, silent before, now beeps
+  through `audio`), +38 bytes for the 4 at 480×480 (the ESP32-4848S040: `import audio` in a
+  `try`, for a firmware without it); the `.mpy` of 29 upstream files changed with their new
+  first line (`tests/fixtures/mpy-cross.json`).
+- **Install Firmware offers the boards' `v0.1.14`**, read from upstream's `RELEASE` by
+  `tests/e2e/install-firmware.spec.ts`.

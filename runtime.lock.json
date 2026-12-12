@@ -1,9 +1,9 @@
 {
-  "tag": "v0.9.9",
+  "tag": "v0.9.10",
   "assets": {
     "runtime": {
-      "asset": "lms-web-runtime-v0.9.9.zip",
-      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.9.9/lms-web-runtime-v0.9.9.zip",
+      "asset": "lms-web-runtime-v0.9.10.zip",
+      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.9.10/lms-web-runtime-v0.9.10.zip",
       "size": 2798103,
       "sha256": "44d2513dced2435d936ce8301704839eb06567065ad24561513b29796905901d",
       "files": {
@@ -12,8 +12,8 @@
       }
     },
     "mpyCross": {
-      "asset": "lms-mpy-cross-v0.9.9.zip",
-      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.9.9/lms-mpy-cross-v0.9.9.zip",
+      "asset": "lms-mpy-cross-v0.9.10.zip",
+      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.9.10/lms-mpy-cross-v0.9.10.zip",
       "size": 157915,
       "sha256": "dc72a1e1ec7c1f60e9b06657f66792620106a31bdbb3268910c3c459ff39073e",
       "files": {

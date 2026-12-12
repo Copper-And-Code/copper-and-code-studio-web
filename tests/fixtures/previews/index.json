@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.9",
+  "upstreamVersion": "0.9.10",
   "projects": {
     "1024x600/block-drop": {
       "width": 1024,
