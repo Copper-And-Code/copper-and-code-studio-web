@@ -1173,7 +1173,10 @@ its DAC), adds an SPDX line to the head of its Python files, and renames `mpy-lv
   `mpy-cross` is the same as well; only the tag, the asset names and the urls of
   `runtime.lock.json` moved.
 - **The fixtures**: frames, previews and fonts have the same pixels and only the new version;
-  the flash of the two HA Panel examples grew by 111 bytes (a note in `native_noise.py`); the
-  `.mpy` of 29 upstream files changed with their new first line (`tests/fixtures/mpy-cross.json`).
+  the flash of the 11 examples with the Buzzer block grew, by the `lms_buzzer.py` made for the
+  board: +111 bytes for the 7 at 1024×600 (the STM32H7_CORE V1.3, silent before, now beeps
+  through `audio`), +38 bytes for the 4 at 480×480 (the ESP32-4848S040: `import audio` in a
+  `try`, for a firmware without it); the `.mpy` of 29 upstream files changed with their new
+  first line (`tests/fixtures/mpy-cross.json`).
 - **Install Firmware offers the boards' `v0.1.14`**, read from upstream's `RELEASE` by
   `tests/e2e/install-firmware.spec.ts`.
