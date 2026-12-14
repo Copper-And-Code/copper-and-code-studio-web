@@ -195,9 +195,9 @@ test('an app reads a file next to its project.json in the simulator', async ({ p
 
 test('the key that starts a project lets its Buzzer play', async ({ page }) => {
   await start(page);
-  await menu(page, 'File', 'Open Example', '1024x600/simon');
+  await menu(page, 'File', 'Open Example', '1024x600/repeat');
   await expect(page.getByTestId('project-file')).toHaveText(
-    'Examples: 1024x600/simon/project.json',
+    'Examples: 1024x600/repeat/project.json',
   );
   const tones = () =>
     page.evaluate(() => {

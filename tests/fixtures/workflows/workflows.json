@@ -18,7 +18,7 @@
     {
       "name": "resolution-stretch-unlinks-board",
       "manual": "7. Resolution: Common 480×480, Stretch, the board unlinked",
-      "example": "1024x600/breakout",
+      "example": "1024x600/bricks",
       "steps": [
         {
           "resolution": [

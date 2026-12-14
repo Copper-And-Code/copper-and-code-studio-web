@@ -28,7 +28,7 @@ from copper_and_code_studio.build.visual import rgb565_to_rgb, write_png  # noqa
 from copper_and_code_studio.core.model import Project  # noqa: E402
 
 # the folder under examples/: from v0.9.5 in a folder for each screen size
-GAMES = ("1024x600/breakout", "480x480/fifteen", "1024x600/simon", "1024x600/snake", "1024x600/tictactoe")
+GAMES = ("1024x600/bricks", "480x480/fifteen", "1024x600/repeat", "1024x600/snake", "1024x600/tictactoe")
 
 
 def initial_page(project):
