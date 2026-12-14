@@ -1,7 +1,7 @@
 {
-  "upstreamVersion": "0.9.10",
+  "upstreamVersion": "0.9.11",
   "frames": {
-    "1024x600/breakout": {
+    "1024x600/bricks": {
       "page": "main",
       "width": 1024,
       "height": 600
@@ -11,7 +11,7 @@
       "width": 480,
       "height": 480
     },
-    "1024x600/simon": {
+    "1024x600/repeat": {
       "page": "main",
       "width": 1024,
       "height": 600

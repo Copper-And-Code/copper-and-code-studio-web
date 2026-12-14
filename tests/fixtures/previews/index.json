@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.10",
+  "upstreamVersion": "0.9.11",
   "projects": {
     "1024x600/block-drop": {
       "width": 1024,
@@ -11,13 +11,13 @@
         }
       ]
     },
-    "1024x600/breakout": {
+    "1024x600/bricks": {
       "width": 1024,
       "height": 600,
       "pages": [
         {
           "page": "main",
-          "file": "1024x600/breakout/main.png"
+          "file": "1024x600/bricks/main.png"
         }
       ]
     },
@@ -163,6 +163,16 @@
         }
       ]
     },
+    "1024x600/repeat": {
+      "width": 1024,
+      "height": 600,
+      "pages": [
+        {
+          "page": "main",
+          "file": "1024x600/repeat/main.png"
+        }
+      ]
+    },
     "1024x600/settings": {
       "width": 1024,
       "height": 600,
@@ -190,16 +200,6 @@
         {
           "page": "Start",
           "file": "1024x600/settings/Start.png"
-        }
-      ]
-    },
-    "1024x600/simon": {
-      "width": 1024,
-      "height": 600,
-      "pages": [
-        {
-          "page": "main",
-          "file": "1024x600/simon/main.png"
         }
       ]
     },

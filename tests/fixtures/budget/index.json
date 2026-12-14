@@ -1,15 +1,15 @@
 {
-  "upstreamVersion": "0.9.10",
+  "upstreamVersion": "0.9.11",
   "budgets": {
     "1024x600/block-drop": {
       "flash": 56788,
       "ram": 136672,
       "flashByName": 56788
     },
-    "1024x600/breakout": {
-      "flash": 28067,
+    "1024x600/bricks": {
+      "flash": 28063,
       "ram": 48608,
-      "flashByName": 28067
+      "flashByName": 28063
     },
     "1024x600/c64-keyboard": {
       "flash": 57401,
@@ -37,9 +37,9 @@
       "flashByName": 55936
     },
     "1024x600/forecast": {
-      "flash": 105283,
-      "ram": 150112,
-      "flashByName": 105283
+      "flash": 105492,
+      "ram": 150240,
+      "flashByName": 105492
     },
     "1024x600/ftp-server": {
       "flash": 33057,
@@ -56,15 +56,15 @@
       "ram": 2544032,
       "flashByName": 80888
     },
+    "1024x600/repeat": {
+      "flash": 19322,
+      "ram": 20640,
+      "flashByName": 19322
+    },
     "1024x600/settings": {
       "flash": 84057,
       "ram": 107776,
       "flashByName": 84057
-    },
-    "1024x600/simon": {
-      "flash": 19319,
-      "ram": 20704,
-      "flashByName": 19319
     },
     "1024x600/snake": {
       "flash": 29000,
@@ -107,9 +107,9 @@
       "flashByName": 17699
     },
     "480x480/forecast": {
-      "flash": 104932,
-      "ram": 150016,
-      "flashByName": 104932
+      "flash": 105141,
+      "ram": 150144,
+      "flashByName": 105141
     },
     "480x480/frog": {
       "flash": 19786,

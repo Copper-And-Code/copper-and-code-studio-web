@@ -21,7 +21,7 @@
     ],
     "folder": "Block-Drop-web"
   },
-  "1024x600/breakout": {
+  "1024x600/bricks": {
     "files": [
       ".copper-and-code-studio-web",
       ".htaccess",
@@ -40,7 +40,7 @@
       "micropython.mjs",
       "micropython.wasm"
     ],
-    "folder": "Breakout-web"
+    "folder": "Bricks-web"
   },
   "1024x600/c64-keyboard": {
     "files": [
@@ -244,6 +244,27 @@
     ],
     "folder": "Photo-Frame-web"
   },
+  "1024x600/repeat": {
+    "files": [
+      ".copper-and-code-studio-web",
+      ".htaccess",
+      "game/app_events.mpy",
+      "game/display_driver.mpy",
+      "game/files.json",
+      "game/lms_buzzer.mpy",
+      "game/main.mpy",
+      "game/ui.mpy",
+      "index.html",
+      "licenses/LVGL.txt",
+      "licenses/MicroPython.txt",
+      "licenses/SDL2.txt",
+      "licenses/omnipython-lvgl.txt",
+      "lms_web.js",
+      "micropython.mjs",
+      "micropython.wasm"
+    ],
+    "folder": "Repeat-web"
+  },
   "1024x600/settings": {
     "files": [
       ".copper-and-code-studio-web",
@@ -264,27 +285,6 @@
       "micropython.wasm"
     ],
     "folder": "Settings-web"
-  },
-  "1024x600/simon": {
-    "files": [
-      ".copper-and-code-studio-web",
-      ".htaccess",
-      "game/app_events.mpy",
-      "game/display_driver.mpy",
-      "game/files.json",
-      "game/lms_buzzer.mpy",
-      "game/main.mpy",
-      "game/ui.mpy",
-      "index.html",
-      "licenses/LVGL.txt",
-      "licenses/MicroPython.txt",
-      "licenses/SDL2.txt",
-      "licenses/omnipython-lvgl.txt",
-      "lms_web.js",
-      "micropython.mjs",
-      "micropython.wasm"
-    ],
-    "folder": "Simon-web"
   },
   "1024x600/snake": {
     "files": [
