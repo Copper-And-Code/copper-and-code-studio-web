@@ -1201,3 +1201,21 @@ and a built-in one, `generic_micropython`. For the web:
 - **The fixtures**: the previews of EIM-01 at 480×480 say "ECOSYSTEM", as its texts are now in
   English in the project, and its web folder follows the new name.
 - "Open Project" left upstream's Italian catalogue, and is in `src/i18n/it-web.json`.
+
+## Boards without LVGL (2026-12-19)
+
+The web IDE follows the desktop `v0.9.12` on the boards without LVGL, which the move to that tag had
+left out. What is the web's own:
+
+- **The board of the session is on the page** (`DeviceController.plain`), with its whole profile:
+  `py/lms_board.py` gives the list (`connect_to`) and `connect` takes the profile back. The project
+  in Python never knows of it, so its file, its undo steps and its memory budget do not change.
+- **A program without a display keeps its screen at one pixel, transparent**, not `display: none`:
+  the runtime waits on the clock of its frame, which browsers slow down or stop in a frame that is
+  not shown. `DISPLAY = False` in `lms_board.py` is upstream's; no other runtime is needed.
+- **Start on the Code tab waits for the edits already typed** (`CodeController.settled`): the calls
+  to the board do not go through the queue of the edits, and F5 right after a key ran the code
+  without its end.
+- **Connect waits for a port being closed**: a change of board closes the port and opens it again
+  at once.
+- No demo board without LVGL: the simulator runs the same programs.

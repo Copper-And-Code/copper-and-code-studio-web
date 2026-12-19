@@ -12,6 +12,8 @@ export interface BoardSetup {
   width: number;
   height: number;
   touch?: boolean;
+  /** A board without LVGL, as a Raspberry Pi Pico: no lvgl, display_driver or display modules. */
+  plain?: boolean;
   /** sys.implementation.version and lvgl.version_info(). */
   micropython?: [number, number, number];
   lvgl?: [number, number, number];
@@ -184,10 +186,14 @@ display_driver.indev = object() if SETUP.get('touch', True) else None
 display_driver.start = lambda *args: None
 display_driver.stop = lambda: None
 
+DISPLAY_MODULES = ('lvgl', 'display_driver', 'rgbpanel', 'gt911', 'st_ltdc')
 FIRMWARE = {'machine': machine, 'gc': gc, 'micropython': micropython, 'lvgl': lvgl, 'display_driver': display_driver,
             'rgbpanel': types.ModuleType('rgbpanel'), 'gt911': types.ModuleType('gt911'), 'st_ltdc': types.ModuleType('st_ltdc'),
             'binascii': binascii, 'hashlib': hashlib, 'json': json, 'struct': __import__('struct'), 'time': __import__('time'),
             'io': io, 'errno': errno, 'vfs': types.ModuleType('vfs')}
+if SETUP.get('plain'):
+    for name in DISPLAY_MODULES:
+        del FIRMWARE[name]
 
 board_sys = types.ModuleType('sys')
 board_sys.implementation = types.SimpleNamespace(name='micropython', version=tuple(SETUP['micropython']), _mpy=SETUP['mpy'])
@@ -330,6 +336,7 @@ export class FakeBoard implements Wire {
   static async start(setup: BoardSetup, send: (data: Uint8Array) => void = () => {}) {
     const full: Required<BoardSetup> = {
       touch: true,
+      plain: false,
       micropython: [1, 29, 0],
       lvgl: [9, 5, 0],
       mpy: 6 | (2 << 8),

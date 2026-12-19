@@ -12,6 +12,8 @@ export interface SimStart {
   width: number;
   height: number;
   board: string;
+  /** false: a program of a board without LVGL, which draws nothing and cannot import lvgl. */
+  display?: boolean;
   /** The program's file, in its flash; unused for a project. */
   entry: string;
   /** For a program: upstream's runtime/program files that build/web.py gives it. */
@@ -141,6 +143,11 @@ export class Simulator {
     return this.current?.mode ?? null;
   }
 
+  /** Whether what runs draws: false for a program of a board without LVGL. */
+  get display(): boolean {
+    return this.current?.display !== false;
+  }
+
   async start(start: SimStart): Promise<void> {
     await this.stop();
     this.current = start;
@@ -261,6 +268,7 @@ export class Simulator {
         width: start.width,
         height: start.height,
         board: start.board,
+        display: start.display !== false,
         entry: start.entry,
         system: start.system,
         files: start.files,

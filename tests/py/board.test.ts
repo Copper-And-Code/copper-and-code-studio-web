@@ -339,6 +339,46 @@ json.dumps({p["id"]: portable_profile(p) for p in ProfileStore().profiles()})
     expect(reply.error?.code).toBe('device.absent');
   });
 
+  it('a board without LVGL: connects, runs (General) from its memory, refuses a project', async () => {
+    const bridge = py.pyimport('lms_bridge').call as (method: string, json: string) => string;
+    bridge('doc_new', JSON.stringify([null, 'esp32_4848s040_480']));
+    const boards = (await call<{ lvgl: { id: string }[]; plain: { id: string }[] }>('connect_to'))
+      .result;
+    expect(boards.lvgl[0]?.id).toBe('esp32_4848s040_480'); // the project's first
+    expect(boards.plain.map((profile) => profile.id)).toEqual(['generic_micropython']);
+    const pico = boards.plain[0];
+
+    const board = await plug({ width: 0, height: 0, plain: true });
+    const reply = await call<Record<string, unknown>>('connect', PORT, pico);
+    expect(reply.error?.traceback ?? '').toBe('');
+    expect(reply.result).toMatchObject({ compatible: true });
+    expect((await call('program_root', pico)).result).toBe('/');
+
+    expect((await call('has_general_code')).result).toBe(false);
+    py.runPython(`
+import lms_bridge
+from copper_and_code_studio.core.model import UserModule
+project = lms_bridge._doc().project
+project.code.module = "print('general', 6 * 7)"
+project.modules.append(UserModule("helper", "x = 1"))
+`);
+    expect((await call('has_general_code')).result).toBe(true);
+    const loaded = await call<{ line: string; leftOut: string[] }>('load_code');
+    expect(loaded.error?.traceback ?? '').toBe('');
+    expect(loaded.result.leftOut).toEqual(['helper.py']);
+    expect(board.files()).toEqual([]); // from the memory: no file is written
+    const ran = await call('run_line', loaded.result.line);
+    expect(JSON.stringify(ran)).not.toContain('Traceback');
+
+    const refused = await call('upload', true);
+    expect(refused.error?.code).toBe('device.profile.plain');
+
+    // a board with LVGL's profile does not fit it, as before
+    await plug({ width: 0, height: 0, plain: true });
+    const wrong = await call<Record<string, unknown>>('connect', PORT, profiles.esp32_4848s040_480);
+    expect(wrong.result).toMatchObject({ compatible: false });
+  });
+
   it('the folder of a program on the board is known without a board profile too', async () => {
     const bridge = py.pyimport('lms_bridge').call as (method: string, json: string) => string;
     const root = async () => (await call<string>('program_root')).result;

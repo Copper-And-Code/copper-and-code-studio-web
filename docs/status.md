@@ -108,9 +108,27 @@ connected to the web IDE, and upstream's `docs/boards.md` says its own trial of 
 desktop IDE is in progress.
 
 Upstream `v0.9.12` adds the boards without LVGL (a profile of kind `plain`, and the built-in
-Generic MicroPython board): the desktop connects to them with Device → Connect to and runs programs
-and files there. **Not in the web IDE yet**: it lists only the boards with LVGL, and Import…
-refuses a board without it, with upstream's message.
+Generic MicroPython board), which run programs and files, not projects with pages. The web IDE has
+them as the desktop does:
+
+- **Device → Connect to** lists the boards with LVGL and those without. One without LVGL belongs to
+  the connection, not to the project; Disconnect, or another choice in "Run on", ends it.
+- **Start** runs the code of (General) from the board's memory, with no file written, or the `.py`
+  file of the current tab. Upload Files…, Run File on Board…, Stop and the board's files work;
+  Upload Project, Upload and Run and Autostart are disabled.
+- **The simulator** runs a program as that board: the terminal alone, and no `lvgl` to import.
+- **The profile manager** shows, makes, imports and exports these boards.
+- **File → Open…** also takes a `.py` file.
+
+Tested with the scripted board of `tests/py/fake-board.ts` in Chromium, Firefox and WebKit
+(`tests/e2e/board.spec.ts`, "a board without LVGL") and in Pyodide (`tests/py/board.test.ts`,
+`tests/py/boards.test.ts`). **Tried on a real Raspberry Pi Pico** with MicroPython 1.19.1 on
+19 December 2026, from the test bench (`tests/hw/board-gate.test.ts`, 8 of 8 steps, twice): the
+connection, the code of (General) from the memory with its keys, Stop in a loop, the upload and the
+run of the shell example, a file edited, the restart. Not yet by a person in a browser.
+
+A known limit of upstream's runtime, with and without a display: a program that calls `input()` in
+the simulator freezes the page. `sys.stdin` works.
 
 ### Upstream's tests
 

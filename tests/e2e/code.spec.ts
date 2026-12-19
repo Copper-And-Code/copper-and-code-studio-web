@@ -290,7 +290,7 @@ test('two folders of the PC with the same name are two places', async ({ page, b
       [path, text],
     );
     await menu(page, 'File', 'Open a Folder of the PC…');
-    await expect(dialog(page).getByRole('heading', { name: 'Open Project' })).toBeVisible();
+    await expect(dialog(page).getByRole('heading', { name: 'Open', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toHaveCount(0);
   };

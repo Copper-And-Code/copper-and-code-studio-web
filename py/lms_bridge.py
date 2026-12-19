@@ -842,13 +842,13 @@ def profiles_manager():
     from copper_and_code_studio.core.boards import ADAPTERS, profile_diagnostics
 
     store = _profile_store()
-    profiles = store.display_profiles()
+    profiles = store.profiles()
     return {"profiles": [{**profile, "diagnostics": profile_diagnostics(profile)} for profile in profiles], "adapters": sorted(ADAPTERS), "loadError": store.load_error}
 
 
-def profile_new(source=None):
-    """ProfileManagerDialog.new and duplicate: a custom profile with a new id."""
-    profile = _profile_store().new_profile(source)
+def profile_new(source=None, plain=False):
+    """ProfileManagerDialog.new, new_plain and duplicate: a custom profile with a new id."""
+    profile = _profile_store().new_profile(source, plain=plain)
     profile["origin"] = "custom"
     return profile
 
@@ -874,13 +874,11 @@ def profile_default(profile_id):
 
 def profiles_hidden():
     """ProfileManagerDialog.restore_hidden: the built-in profiles, as customised if they were."""
-    from copper_and_code_studio.core.boards import builtin_profiles, is_plain
+    from copper_and_code_studio.core.boards import builtin_profiles
 
     customized = _profile_store().snapshot()["custom"]
     restored = []
     for default in builtin_profiles():
-        if is_plain(default):  # not in the web's manager
-            continue
         profile = copy.deepcopy(customized.get(default["id"], default))
         profile["origin"] = "custom" if default["id"] in customized else "builtin"
         restored.append(profile)
@@ -889,13 +887,13 @@ def profiles_hidden():
 
 def profiles_apply(profiles):
     """ProfileManagerDialog.apply_to_store: the custom and imported profiles, the hidden built-in ones."""
-    from copper_and_code_studio.core.boards import builtin_profiles, is_plain, portable_profile
+    from copper_and_code_studio.core.boards import builtin_profiles, portable_profile
 
     store = _profile_store()
     custom = {profile["id"]: portable_profile(profile) for profile in profiles if profile.get("origin") in ("custom", "imported")}
     imported = [profile["id"] for profile in profiles if profile.get("origin") == "imported"]
     ids = {profile["id"] for profile in profiles}
-    hidden = [profile["id"] for profile in builtin_profiles() if profile["id"] not in ids and not is_plain(profile)]
+    hidden = [profile["id"] for profile in builtin_profiles() if profile["id"] not in ids]
     previous = store.snapshot()
     store.restore({"custom": custom, "hidden": hidden, "imported": imported})
     try:
@@ -911,9 +909,8 @@ PROFILE_FILE = "/tmp/board-profile.json"
 
 def profile_import(path=PROFILE_FILE):
     """ProfileManagerDialog.import_file: the board in a .json file, checked as upstream's
-    read_profile_file checks it; kept with Apply. A built-in id is refused, and so is a board
-    without LVGL: the web has no use for it yet."""
-    from copper_and_code_studio.core.boards import ProfileError, builtin_profiles, is_plain, plain_refusal, profile_diagnostics, profile_error_text, read_profile_file
+    read_profile_file checks it; kept with Apply. A built-in id is refused."""
+    from copper_and_code_studio.core.boards import ProfileError, builtin_profiles, profile_diagnostics, profile_error_text, read_profile_file
 
     try:
         profile = read_profile_file(path)
@@ -923,8 +920,6 @@ def profile_import(path=PROFILE_FILE):
         return {"error": str(exc), "profile": None}
     if profile["id"] in {item["id"] for item in builtin_profiles()}:
         return {"error": profile_error_text(ProfileError("profile.import.builtin", id=profile["id"])), "profile": None}
-    if is_plain(profile):
-        return {"error": plain_refusal(profile), "profile": None}
     profile["origin"] = "imported"
     profile["diagnostics"] = profile_diagnostics(profile)
     return {"error": None, "profile": profile}
