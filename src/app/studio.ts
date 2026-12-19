@@ -57,7 +57,7 @@ import { DesignerController } from './designer.ts';
 import { arrangeItems } from '../ui/designer-view.ts';
 import { FileTabs } from './file-tabs.ts';
 import { RunController, type RunView } from './run.ts';
-import { DeviceController, type DeviceView } from './device.ts';
+import { DeviceController, type DeviceView, type PlainBoard } from './device.ts';
 import { BOARD_STORE, BoardStore, boardPath } from '../board/board-store.ts';
 import { skippedPath, uploadFilesDialog } from './upload-files.ts';
 import { WebPublisher } from './web.ts';
@@ -70,6 +70,7 @@ export type CenterTab = `page:${string}` | 'code' | 'simulator' | 'demo-board' |
 const FILES_FOLDER = 'files/folder';
 
 const isProject = (name: string) => name.toLowerCase().endsWith('.json');
+const isPython = (name: string) => name.toLowerCase().endsWith('.py');
 
 export class Studio {
   readonly stores = new Map<string, FileStore>();
@@ -516,9 +517,10 @@ export class Studio {
     this.workbenchChanged();
   }
 
-  async openFile(location: Location): Promise<void> {
+  async openFile(location: Location): Promise<boolean> {
     const tab = await this.files.open(location);
     if (tab) this.show(`file:${tab.id}`);
+    return tab !== null;
   }
 
   async closeFile(id: number): Promise<boolean> {
@@ -993,6 +995,7 @@ export class Studio {
           addErrors: (rows) => this.setErrors([...this.errors, ...rows]),
           saveProgram: (entry) => this.files.saveProgram(entry),
           currentPythonFile: () => this.currentPythonFile(),
+          plainBoard: () => this.device?.plain ?? null,
         },
       },
       screen,
@@ -1196,28 +1199,39 @@ export class Studio {
   // ---- actions ----
 
   async openDialog(): Promise<void> {
+    await this.openChosen(
+      this.session.location,
+      canOpenFolders ? () => this.addPcFolder() : undefined,
+    );
+  }
+
+  /**
+   * open_project_dialog: a project, or a Python file, which opens in a tab with its folder in the
+   * Files panel and leaves the project as it is.
+   */
+  private async openChosen(
+    suggested: Location | null,
+    addFolder?: () => Promise<FileStore | null>,
+  ): Promise<void> {
     const location = await this.dialogs.choose({
       mode: 'open',
-      title: tr('Open Project'),
+      title: tr('Open'),
       stores: [...this.stores.values()],
-      suggested: this.session.location,
-      accept: isProject,
-      addFolder: canOpenFolders ? () => this.addPcFolder() : undefined,
+      suggested,
+      accept: (name) => isProject(name) || isPython(name),
+      addFolder,
     });
-    if (location) await this.session.open(location);
+    if (!location) return;
+    if (!isPython(location.path)) {
+      await this.session.open(location);
+    } else if ((await this.openFile(location)) && location.store !== BOARD_STORE) {
+      this.setFilesFolder({ store: location.store, path: parentPath(location.path) });
+    }
   }
 
   async openPcFolder(): Promise<void> {
     const store = await this.addPcFolder();
-    if (!store) return;
-    const location = await this.dialogs.choose({
-      mode: 'open',
-      title: tr('Open Project'),
-      stores: [...this.stores.values()],
-      suggested: { store: store.id, path: '' },
-      accept: isProject,
-    });
-    if (location) await this.session.open(location);
+    if (store) await this.openChosen({ store: store.id, path: '' });
   }
 
   /** Files of the PC into the workspace: project files as they are, zips unpacked into a folder. */
@@ -1559,7 +1573,7 @@ export class Studio {
           },
         ],
       },
-      ...(this.designer && this.device ? [this.runOnMenu(this.designer, this.device, ready)] : []),
+      ...(this.designer && this.device ? [this.runOnMenu(this.device, ready)] : []),
       {
         label: tr('Settings'),
         items: () => [
@@ -1718,8 +1732,52 @@ export class Studio {
     return `${profile.name} · ${port || tr('no port')}`;
   }
 
+  /** _rebuild_connect_to: the boards with LVGL and those without, the connected one checked. */
+  private async connectToItems(device: DeviceController): Promise<MenuItem[]> {
+    const boards = await device.connectToBoards();
+    const items: MenuItem[] = [];
+    const group = <T extends { id: string; name: string }>(
+      title: string,
+      list: T[],
+      action: (board: T) => void,
+    ) => {
+      if (!list.length) return;
+      items.push({ section: title });
+      for (const board of list) {
+        items.push({
+          label: board.name,
+          id: `connect-to-${board.id}`,
+          checked: device.connected && !device.demo && device.profileId === board.id,
+          action: () => action(board),
+        });
+      }
+    };
+    group(tr('With LVGL'), boards.lvgl, (board) => void this.connectToProjectBoard(board.id));
+    group(tr('Without LVGL'), boards.plain, (board) => void device.connectTo(board));
+    return items;
+  }
+
+  /** connect_to with a board with LVGL: it becomes the project's, as in the run target menu. */
+  private async connectToProjectBoard(id: string): Promise<boolean> {
+    const device = this.device;
+    if (!device || device.busy) return false;
+    if (!this.onBoard || this.session.state?.board !== id) {
+      if (!(await this.designer?.selectRunTarget('board', id))) return false;
+    }
+    return device.connectTo(null);
+  }
+
+  /** choose_run_target: any choice there ends the session with a board without LVGL. */
+  private async chooseRunTarget(kind: 'simulator' | 'board', id?: string): Promise<boolean> {
+    const device = this.device;
+    if (device?.plain && device.busy) return false;
+    if (!(await this.designer?.selectRunTarget(kind, id))) return false;
+    await device?.leavePlain();
+    return true;
+  }
+
   /** ui/run_target.py RunTargetSelector: where to run, the board's port, the defaults. */
-  private runOnMenu(designer: DesignerController, device: DeviceController, ready: boolean): Menu {
+  private runOnMenu(device: DeviceController, ready: boolean): Menu {
     const state = this.session.state;
     if (!this.runProfiles.length && ready) void this.loadRunProfiles();
     const board = state?.board;
@@ -1727,7 +1785,10 @@ export class Studio {
       board && this.onBoard
         ? (this.runProfiles.find((p) => p.id === board) ?? { id: board, name: board })
         : null;
-    const label = current ? this.boardLabel(current) : tr('Simulator');
+    const projectLabel = current ? this.boardLabel(current) : tr('Simulator');
+    // a board without LVGL is what Start uses, instead of the project's target
+    const plain = device.plain;
+    const label = plain ? this.boardLabel(plain) : projectLabel;
     // RunTargetSelector is a toolbar button showing the target; in a menu bar it says what it is
     return {
       label: tr('Run on: {target}', { target: label }),
@@ -1737,23 +1798,35 @@ export class Studio {
         {
           label: tr('Simulator'),
           id: 'target-simulator',
-          checked: !this.onBoard,
+          checked: !this.onBoard && !plain,
           disabled: !ready,
-          action: () => void designer.selectRunTarget('simulator'),
+          action: () => void this.chooseRunTarget('simulator'),
         },
         { section: tr('Board') },
+        // chosen in Device → Connect to; another choice here ends it
+        ...(plain
+          ? [
+              {
+                label,
+                id: 'target-plain',
+                checked: true,
+                disabled: true,
+                action: () => {},
+              },
+            ]
+          : []),
         ...this.runProfiles.map((profile): MenuItem => ({
           label: this.boardLabel(profile),
           id: `target-${profile.id}`,
-          checked: this.onBoard && this.session.state?.board === profile.id,
+          checked: this.onBoard && !plain && this.session.state?.board === profile.id,
           disabled: !ready,
-          action: () => void designer.selectRunTarget('board', profile.id),
+          action: () => void this.chooseRunTarget('board', profile.id),
         })),
         { separator: true },
         {
           label: tr('Change Port…'),
           id: 'target-port',
-          disabled: !this.onBoard || device.busy || !device.available,
+          disabled: !(this.onBoard || plain) || device.busy || !device.available,
           action: () => void device.changePort(),
         },
         {
@@ -1767,7 +1840,7 @@ export class Studio {
           label: tr('Use as default for new projects'),
           id: 'target-default',
           disabled: !ready,
-          action: () => void this.saveNewProjectDefaults(label),
+          action: () => void this.saveNewProjectDefaults(projectLabel),
         },
         {
           label: tr('Remove default'),
@@ -1792,7 +1865,9 @@ export class Studio {
   /** ui/main_window.py, the Device menu, enabled as _update_device_actions says. */
   private deviceItems(device: DeviceController, ready: boolean): MenuItem[] {
     // a board through Web Serial, or the demonstration board, which needs no port
-    const board = ready && this.onBoard && device.usable;
+    const plain = device.plain !== null; // a board without LVGL: files and programs, no project
+    const board = ready && this.onBoard && !plain && device.usable;
+    const files = ready && (this.onBoard || plain) && device.usable;
     const busy = device.busy;
     const connected = device.connected;
     const notice: MenuItem[] = device.available
@@ -1811,14 +1886,20 @@ export class Studio {
       {
         label: tr('Change Port…'),
         id: 'device-port',
-        disabled: busy || !board,
+        disabled: busy || !files,
         action: () => void device.changePort(),
       },
       {
         label: connected ? tr('Disconnect') : tr('Connect'),
         id: 'device-connect',
-        disabled: busy || !(connected || board),
+        disabled: busy || !(connected || files),
         action: () => void device.connectDisconnect(),
+      },
+      {
+        label: tr('Connect to'),
+        id: 'device-connect-to',
+        disabled: busy || !ready || !device.available,
+        items: () => this.connectToItems(device),
       },
       {
         label: tr('Connect to Demo Board'),
@@ -1854,7 +1935,7 @@ export class Studio {
       {
         label: tr('Stop'),
         id: 'device-stop',
-        disabled: busy || !connected || !device.appActive,
+        disabled: busy || !connected || !(device.appActive || plain),
         action: () => device.stop(),
       },
       {
@@ -1867,26 +1948,26 @@ export class Studio {
       {
         label: tr('Upload Files…'),
         id: 'device-upload-files',
-        disabled: busy || !board,
+        disabled: busy || !files,
         action: () => void this.uploadFiles(),
       },
       {
         label: tr('Run File on Board…'),
         id: 'device-run-file',
-        disabled: busy || !board,
+        disabled: busy || !files,
         action: () => void device.runFileOnBoard(),
       },
       { separator: true },
       {
         label: tr('Install Autostart…'),
         id: 'device-autostart-install',
-        disabled: busy || !connected,
+        disabled: busy || !connected || plain, // its main.py and boot.py are the user's
         action: () => void device.installAutostart(),
       },
       {
         label: tr('Remove Autostart…'),
         id: 'device-autostart-remove',
-        disabled: busy || !connected,
+        disabled: busy || !connected || plain,
         action: () => void device.removeAutostart(),
       },
       { separator: true },
@@ -1908,7 +1989,8 @@ export class Studio {
       await device.uploadFiles(items, folder);
       return;
     }
-    const choice = await uploadFilesDialog(this.dialogs, this.settings);
+    const root = device.plain ? await device.programRoot() : null;
+    const choice = await uploadFilesDialog(this.dialogs, this.settings, root);
     if (choice) await device.uploadFiles(choice.items, choice.destination, choice.compile);
   }
 
@@ -1983,13 +2065,41 @@ export class Studio {
 
   /** run_project: on the board, Upload and Run; otherwise the simulator. */
   startProject(): void {
-    if (this.onBoard) void this.device?.upload(true);
+    if (this.device?.plain) void this.startOnPlainBoard(this.device, this.device.plain);
+    else if (this.onBoard) void this.device?.upload(true);
     else if (this.run && !this.run.running && this.session.state) void this.run.runProject();
+  }
+
+  /**
+   * start_on_plain_board: with a board without LVGL, what the current tab shows runs there, not
+   * the project with its pages.
+   */
+  private async startOnPlainBoard(device: DeviceController, board: PlainBoard): Promise<boolean> {
+    const file = this.currentFile();
+    if (file?.location.path.endsWith('.py')) {
+      if (file.location.store !== BOARD_STORE) return this.runProgramOnBoard(file.location);
+      // a file opened from the board: written there first if it was changed
+      if (this.files.modified(file) && !(await this.files.save(file))) return false;
+      return device.runFileOnBoard(boardPath(file.location.path));
+    }
+    if (this.tab === 'code') {
+      await this.code.settled(); // Start right after a key: the board's calls do not wait for it
+      return device.runGeneralCode();
+    }
+    this.appendError(
+      tr(
+        '{board} has no LVGL and cannot show pages. Open the Code tab or a .py file and press Start, or choose another target next to Start.',
+        { board: board.name },
+      ),
+    );
+    return false;
   }
 
   /** stop_simulation: on the board, its Stop. */
   stopProject(): void {
-    if (this.onBoard) this.device?.stop();
+    // with a board without LVGL, a program in the simulator first
+    if (this.device?.plain && !this.run?.running) this.device.stop();
+    else if (this.onBoard && !this.device?.plain) this.device?.stop();
     else void this.run?.stop();
   }
 
@@ -1997,6 +2107,12 @@ export class Studio {
   private startStopDisabled(run: RunController): { start: boolean; stop: boolean } {
     const device = this.device;
     const busy = device?.busy ?? false;
+    if (device?.plain) {
+      return {
+        start: busy || run.running || !device.usable,
+        stop: !run.running && (busy || !device.connected),
+      };
+    }
     if (this.onBoard) {
       return {
         start: busy || run.running || !device?.usable,
@@ -2068,6 +2184,15 @@ export class Studio {
 
   /** program_in_browser: the program chosen, or the one given, as a web page of its own. */
   async programInBrowser(entry?: Location): Promise<boolean> {
+    if (this.device?.plain) {
+      // the page is the display: it has no terminal for a board without one
+      this.appendError(
+        tr(
+          'Run in the Browser shows the display of a program: disconnect from the board without LVGL first.',
+        ),
+      );
+      return false;
+    }
     if (!entry) {
       const chosen = await this.dialogs.choose({
         mode: 'open',

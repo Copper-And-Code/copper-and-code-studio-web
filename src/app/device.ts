@@ -72,6 +72,7 @@ interface UploadFilesResult {
 
 export interface BoardInfo {
   compatible?: boolean;
+  missingRequirements?: string[];
   memoryFree?: number;
   filesystemFree?: number;
   mpy?: number;
@@ -91,10 +92,21 @@ interface UploadResult {
   designKey: string | null;
 }
 
-interface ProjectBoard {
+export interface ProjectBoard {
   id: string;
   name: string;
   adapter: string;
+}
+
+/** A board without LVGL, with its whole profile: upstream's DeviceSession is opened with it. */
+export interface PlainBoard extends ProjectBoard {
+  [key: string]: unknown;
+}
+
+/** MainWindow.connect_to_entries: the boards of Device → Connect to. */
+export interface ConnectToBoards {
+  lvgl: { id: string; name: string }[];
+  plain: PlainBoard[];
 }
 
 type Operation = () => Promise<unknown>;
@@ -112,6 +124,14 @@ export class DeviceController {
   get profileId(): string | null {
     return this.profile;
   }
+  /**
+   * _session_choice: the board without LVGL chosen in Device → Connect to. It belongs to the
+   * connection, never to the project, which keeps its own board. It outlives a lost port, so that
+   * Connect opens it again; Disconnect, or another target, ends it.
+   */
+  plain: PlainBoard | null = null;
+  /** The connection being closed: another one waits for it, or it would find its port open. */
+  private closing: Promise<void> = Promise.resolve();
   info: BoardInfo | null = null;
   appActive = false;
   /** The operation running, if any; background ones (the Files panel) do not lock the IDE. */
@@ -287,6 +307,7 @@ export class DeviceController {
   async connectDemo(): Promise<boolean> {
     if (this.running) return false;
     if (this.port) await this.disconnect();
+    this.plain = null; // it stands for the project's board
     this.demoRequested = true;
     try {
       return await this.withConnection(() => true, true);
@@ -319,17 +340,21 @@ export class DeviceController {
     if (this.port) {
       this.view.connection(
         tr('Connected to {port}', { port: this.port.label }) +
+          (this.plain ? ` · ${this.plain.name}` : '') +
           (this.appActive ? ' · ' + tr('app active') : ''),
       );
     } else {
-      this.view.connection(this.session.state?.board ? tr('Board not connected') : '');
+      this.view.connection(
+        this.plain || this.session.state?.board ? tr('Board not connected') : '',
+      );
     }
     for (const listener of this.listeners) listener();
   }
 
   /** _sync_device_session: a session is valid only for the profile it was opened with. */
   private syncSession(): void {
-    if (this.running === null && this.port && this.profile !== this.session.state?.board) {
+    const board = this.plain?.id ?? this.session.state?.board;
+    if (this.running === null && this.port && this.profile !== board) {
       void this.disconnect();
     } else {
       this.update();
@@ -453,8 +478,36 @@ export class DeviceController {
 
   // ---- the connection ----
 
-  private board(): Promise<ProjectBoard | null> {
+  /** _session_profile: the board without LVGL chosen with Connect to, else the project's. */
+  private async board(): Promise<ProjectBoard | null> {
+    if (this.plain) return this.plain;
     return this.python.board<ProjectBoard | null>('project_board');
+  }
+
+  /** connect_to_entries, read when the menu opens. */
+  connectToBoards(): Promise<ConnectToBoards> {
+    return this.python.board<ConnectToBoards>('connect_to');
+  }
+
+  /**
+   * connect_to, once the project has its board: a session with a board without LVGL, or with the
+   * project's (null). One open with another board is closed first.
+   */
+  async connectTo(board: PlainBoard | null): Promise<boolean> {
+    if (this.running) return false;
+    const id = board?.id ?? this.session.state?.board;
+    if (this.port && (this.demo || this.profile !== id)) await this.disconnect();
+    this.plain = board;
+    this.update();
+    return this.withConnection(() => true);
+  }
+
+  /** Another target was chosen next to Start: the session with a board without LVGL ends. */
+  async leavePlain(): Promise<void> {
+    if (!this.plain) return;
+    this.plain = null;
+    if (this.port) await this.disconnect();
+    else this.update();
   }
 
   /** The port remembered for the profile, among those the browser allows; else the user picks. */
@@ -486,6 +539,7 @@ export class DeviceController {
       return false;
     }
     if (this.running) return false;
+    await this.closing;
     const board = await this.board();
     if (!board) {
       this.hooks.appendError(tr('Select a board profile in the project settings.'));
@@ -509,18 +563,25 @@ export class DeviceController {
       this.hooks.appendError(`${tr('Device Error')}: ${text}`);
       return false;
     }
+    const plain = this.plain;
     this.port = port;
     this.profile = board.id;
     port.onConsole = (data) => this.output(this.decoder.decode(data, { stream: true }));
     port.onLost = () => void this.lost();
     return this.task(
-      () => this.python.board<BoardInfo>('connect', port.name),
+      () => this.python.board<BoardInfo>('connect', port.name, plain),
       (info) => {
         this.appActive = false;
         this.info = info;
         this.rememberMemory(info);
         this.view.message(JSON.stringify(info, null, 2));
         if (info.compatible) this.next = action;
+        else if (plain)
+          this.hooks.appendError(
+            tr('The board does not have what its profile asks: {missing}', {
+              missing: (info.missingRequirements ?? []).join(', '),
+            }),
+          );
         else this.hooks.appendError(tr('Firmware or resolution is incompatible with the profile.'));
       },
       false,
@@ -574,14 +635,20 @@ export class DeviceController {
     this.info = null;
     this.liveUploadKey = this.liveDesignKey = null;
     if (port) {
-      await port.close();
-      await this.python.board('disconnect').catch(() => {});
+      this.closing = (async () => {
+        await port.close();
+        await this.python.board('disconnect').catch(() => {});
+      })();
+      await this.closing;
     }
     this.update();
   }
 
   connectDisconnect(): Promise<boolean> {
-    if (this.port) return this.disconnect().then(() => true);
+    if (this.port) {
+      this.plain = null; // the next Connect is the project's board again
+      return this.disconnect().then(() => true);
+    }
     return this.withConnection(() => true);
   }
 
@@ -650,7 +717,12 @@ export class DeviceController {
       (output) => {
         this.appActive = false;
         this.view.append(output);
-        this.view.status(tr('Board stopped; the last image may remain visible.'), 5000);
+        this.view.status(
+          this.plain
+            ? tr('Board stopped')
+            : tr('Board stopped; the last image may remain visible.'),
+          5000,
+        );
       },
     );
   }
@@ -769,19 +841,57 @@ export class DeviceController {
 
   /** run_file_on_board: a file of the board, or a line of Python, typed at its prompt. */
   async runFileOnBoard(text?: string): Promise<boolean> {
+    // a board without LVGL has a last file of its own: the others' is in /flash
+    const key = this.plain ? 'device/plainRunFile' : 'device/runFile';
     let line = text;
     if (line === undefined) {
       const answer = await this.hooks.askText(
         tr('Run File on Board'),
         tr('A file of the board, such as /flash/shell.py, or a line of Python:'),
-        this.settings.get<string>('device/runFile', '/flash/main.py'),
+        this.settings.get<string>(
+          key,
+          this.plain
+            ? `${(await this.programRoot()).replace(/\/$/, '')}/main.py`
+            : '/flash/main.py',
+        ),
       );
       if (answer === null || !answer.trim()) return false;
       line = answer;
     }
-    this.settings.set('device/runFile', line.trim());
+    this.settings.set(key, line.trim());
     const chosen = line;
     return this.withConnection(() => this.runOnBoard(chosen));
+  }
+
+  /**
+   * start_on_plain_board for the Code tab: the code of (General) goes into the board's memory, no
+   * file written, and a line typed at the prompt runs it, so that it reads its keys from there.
+   */
+  async runGeneralCode(): Promise<boolean> {
+    if (!(await this.python.board<boolean>('has_general_code'))) {
+      this.hooks.appendError(
+        tr('(General) is empty: on a board without LVGL, Start runs the code of (General) only.'),
+      );
+      return false;
+    }
+    return this.withConnection(() =>
+      this.task(
+        () => this.python.board<{ line: string; leftOut: string[] }>('load_code'),
+        ({ line, leftOut }) => {
+          if (leftOut.length)
+            this.hooks.output(
+              tr('Not sent to the board, where only (General) runs: {names}', {
+                names: leftOut.join(', '),
+              }),
+            );
+          this.view.status(
+            tr('Running (General) on the board, from its memory: no file is written'),
+            5000,
+          );
+          this.next = () => this.runOnBoard(line); // when the board is free again
+        },
+      ),
+    );
   }
 
   /** _run_on_board: through the console, so that the program reads its keys from there. */
@@ -851,7 +961,7 @@ export class DeviceController {
 
   /** _board_program_root. */
   programRoot(): Promise<string> {
-    return this.python.board<string>('program_root');
+    return this.python.board<string>('program_root', this.plain);
   }
 
   // ---- the console ----

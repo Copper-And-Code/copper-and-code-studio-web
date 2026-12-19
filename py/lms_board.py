@@ -134,6 +134,39 @@ def project_board():
     return {"id": profile["id"], "name": profile.get("name", profile["id"]), "adapter": profile.get("adapter", "")}
 
 
+def connect_to():
+    """MainWindow.connect_to_entries: the boards of Device > Connect to, the project's first. Those
+    without LVGL come whole: the page gives one back to connect, as the session's own board."""
+    import lms_bridge
+    from copper_and_code_studio.core.boards import is_plain, portable_profile
+
+    board = lms_bridge._doc().project.board or {}
+    profiles = sorted(lms_bridge._profile_store().profiles(), key=lambda profile: profile["id"] != board.get("id"))
+    return {
+        "lvgl": [{"id": profile["id"], "name": profile["name"]} for profile in profiles if not is_plain(profile)],
+        "plain": [portable_profile(profile) for profile in profiles if is_plain(profile)],
+    }
+
+
+def load_code():
+    """MainWindow.start_on_plain_board for the Code tab: the code of (General) into the memory of a
+    board without LVGL, and the line that runs it; what of the project is not sent."""
+    import lms_bridge
+    from copper_and_code_studio.core.i18n import tr
+
+    project = lms_bridge._doc().project
+    left_out = [tr("event code")] if any(handler.body.strip() for handler in project.code.handlers.values()) else []
+    left_out += [f"{module.name}.py" for module in project.modules]
+    return {"line": _session().load_code(project.code.module), "leftOut": left_out}
+
+
+def has_general_code():
+    """Whether (General) has code: without it there is nothing to run on a board without LVGL."""
+    import lms_bridge
+
+    return bool(lms_bridge._doc().project.code.module.strip())
+
+
 def connect(port, profile=None):
     return _session().connect(port, _profile(profile))
 
@@ -344,18 +377,22 @@ def upload_files(names, destination, compile_python=False):
         shutil.rmtree(UPLOAD_DIR, ignore_errors=True)
 
 
-def program_root():
-    """device/files.py program_root: the flash of the STM32 boards, else the root. A project without a
-    board has the root too, as upstream: the connection then says that a board profile is needed."""
+def program_root(profile=None):
+    """device/files.py program_root, of the profile given (a board without LVGL) or of the project's
+    board: the flash of the STM32 boards, else the root. A project without a board has the root too,
+    as upstream: the connection then says that a board profile is needed."""
     from copper_and_code_studio.device.files import program_root as upstream_root
     import lms_bridge
 
-    return upstream_root(lms_bridge._doc().project.board)
+    return upstream_root(profile or lms_bridge._doc().project.board)
 
 
 METHODS = {
     "project_board": project_board,
+    "connect_to": connect_to,
     "connect": connect,
+    "load_code": load_code,
+    "has_general_code": has_general_code,
     "disconnect": disconnect,
     "info": info,
     "state": state,

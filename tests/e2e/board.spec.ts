@@ -483,3 +483,200 @@ test('without Web Serial the Device menu says so, and its board items are off', 
     await expect(page.getByRole('menuitem', { name, exact: true })).toBeDisabled();
   }
 });
+
+test.describe('a board without LVGL', () => {
+  const PICO = 'Generic MicroPython board (no LVGL)';
+  const runOn = (page: Page, name: string) =>
+    page.getByRole('menubar').getByRole('menuitem', { name: `Run on: ${name}`, exact: true });
+  const errors = (page: Page) =>
+    page.evaluate(() => window.lmsStudio.studio?.errors.map((row) => row.message) ?? []);
+
+  /** Device → Connect to → the generic board: the items of that submenu are checkable. */
+  async function connectTo(page: Page, name: string) {
+    await menu(page, 'Device', 'Connect to');
+    await page.getByRole('menuitemcheckbox', { name, exact: true }).click();
+  }
+
+  async function connectPico(page: Page) {
+    await connectTo(page, PICO);
+    await expect(page.getByTestId('device-status')).toHaveText(
+      `Connected to USB 303a:1001 · ${PICO}`,
+      { timeout: 30_000 },
+    );
+    // connected, the board still answers what follows: F5 is refused until it is free
+    await expect.poll(() => page.evaluate(() => window.lmsStudio.studio?.device?.busy)).toBe(false);
+  }
+
+  test('is of the connection, not of the project; another target ends it', async ({ page }) => {
+    test.setTimeout(120_000);
+    await plugBoard(page, { width: 0, height: 0, plain: true });
+    await start(page);
+    await menu(page, 'File', 'Open Example', '480x480/weather');
+    await expect(page.getByTestId('project-file')).toHaveText(
+      'Examples: 480x480/weather/project.json',
+    );
+    const before = await page.evaluate(() => window.lmsStudio.studio?.session.state);
+    await connectPico(page);
+    const after = await page.evaluate(() => window.lmsStudio.studio?.session.state);
+    expect(after?.board).toBe(before?.board);
+    expect(after?.modified).toBe(before?.modified);
+    await expect(runOn(page, `${PICO} · USB 303a:1001`)).toBeVisible();
+
+    await page.getByRole('menubar').getByRole('menuitem', { name: 'Device', exact: true }).click();
+    for (const name of ['Upload Project', 'Upload and Run', 'Install Autostart…'])
+      await expect(page.getByRole('menuitem', { name, exact: true })).toBeDisabled();
+    for (const name of ['Upload Files…', 'Run File on Board…', 'Stop'])
+      await expect(page.getByRole('menuitem', { name, exact: true })).toBeEnabled();
+    await page.keyboard.press('Escape');
+
+    // the destinations of this board: its root, not the /flash of the others
+    await menu(page, 'Device', 'Upload Files…');
+    const upload = page.locator('lms-dialogs dialog[open]');
+    await expect(upload.locator('#destination')).toHaveValue('/');
+    await expect(upload.locator('#upload-destinations option')).toHaveCount(2);
+    await upload.getByRole('button', { name: 'Cancel' }).click();
+
+    // a page is shown: there is nothing to run on this board
+    await page.keyboard.press('F5');
+    await expect.poll(() => errors(page)).toContainEqual(expect.stringContaining('has no LVGL'));
+
+    await runOn(page, `${PICO} · USB 303a:1001`).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Simulator', exact: true }).click();
+    await expect(runOn(page, 'Simulator')).toBeVisible();
+    await expect(page.getByTestId('device-status')).not.toContainText('Connected');
+
+    // again, then Disconnect: the project's own target is back
+    await connectPico(page);
+    await menu(page, 'Device', 'Disconnect');
+    await expect(runOn(page, 'Simulator')).toBeVisible();
+  });
+
+  test('Connect to a board with LVGL makes it the board of the project', async ({ page }) => {
+    test.setTimeout(120_000);
+    await plugBoard(page, { width: 480, height: 480 });
+    await start(page);
+    await menu(page, 'File', 'Open Example', '480x480/weather');
+    await connectTo(page, ESP32);
+    await expect(page.getByTestId('device-status')).toHaveText('Connected to USB 303a:1001', {
+      timeout: 30_000,
+    });
+    await expect(runOn(page, `${ESP32} · USB 303a:1001`)).toBeVisible();
+  });
+
+  test('Start runs (General) from its memory, or the .py file of the tab', async ({ page }) => {
+    test.setTimeout(240_000);
+    const board = await plugBoard(page, { width: 0, height: 0, plain: true });
+    await start(page);
+    await connectPico(page);
+    await page.getByTestId('tab-code').click();
+    await page.keyboard.press('F5');
+    await expect
+      .poll(() => errors(page))
+      .toContainEqual(expect.stringContaining('(General) is empty'));
+
+    const editor = page.locator('[role="tabpanel"]:not([hidden]) lms-code-editor .cm-content');
+    await editor.click();
+    await page.keyboard.type('print("from general", 6 * 7)');
+    await page.keyboard.press('F5');
+    await expect.poll(() => consoleText(page), { timeout: 30_000 }).toContain('from general 42');
+    expect(board.files()).toEqual([]);
+    await page.keyboard.press('Shift+F5');
+    await expect(page.locator('footer')).toContainText('Board stopped');
+
+    // File → Open takes a .py: its tab, its folder in the Files panel, the project as it was
+    await page.evaluate(() =>
+      window.lmsStudio.studio?.stores
+        .get('workspace')
+        ?.write('blink/blink.py', new TextEncoder().encode('print("blink", 40 + 2)\n')),
+    );
+    const name = await page.getByTestId('project-name').textContent();
+    await menu(page, 'File', 'Open…');
+    const dialog = page.locator('lms-dialogs dialog[open]');
+    await dialog.locator('#place').selectOption('workspace');
+    await dialog.getByRole('option', { name: '📁 blink' }).click();
+    await dialog.getByRole('option', { name: 'blink.py' }).click();
+    await dialog.getByRole('button', { name: 'Open', exact: true }).click();
+    await expect(page.getByTestId('tab-file-1')).toHaveText('blink.py');
+    await expect(
+      page.getByTestId('files-tree').getByRole('treeitem', { name: 'blink.py' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('project-name')).toHaveText(name ?? '');
+    await page.keyboard.press('F5');
+    await expect.poll(() => board.files(), { timeout: 60_000 }).toContainEqual('/blink/blink.py');
+    await expect.poll(() => consoleText(page), { timeout: 60_000 }).toContain('blink 42');
+  });
+
+  test('a program in the simulator is that board: no display, no lvgl, also after a reset', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await plugBoard(page, { width: 0, height: 0, plain: true });
+    await start(page);
+    await connectPico(page);
+    await page.evaluate(() => {
+      const code = [
+        'import machine, sys, time',
+        'try:',
+        '    import lvgl',
+        '    print("lvgl is there")',
+        'except ImportError:',
+        '    print("no lvgl")',
+        'try:',
+        '    open("again")',
+        'except OSError:',
+        '    open("again", "w").close()',
+        '    machine.reset()',
+        'time.sleep_ms(200)',
+        'print("ready")',
+        'print("typed", sys.stdin.read(5))',
+        '',
+      ].join('\n');
+      return window.lmsStudio.studio?.stores
+        .get('workspace')
+        ?.write('plain/main.py', new TextEncoder().encode(code));
+    });
+    const run = () =>
+      page.evaluate(() =>
+        window.lmsStudio.studio?.run?.runProgram({ store: 'workspace', path: 'plain/main.py' }),
+      );
+    const printed = () =>
+      page.evaluate(
+        () =>
+          document.querySelector('lms-app')?.shadowRoot?.querySelector('lms-sim-panel')?.text ?? '',
+      );
+    expect(await run()).toBe(true);
+    await expect(page.getByTestId('sim-status')).toHaveText('Program running, without a display');
+    await expect(page.getByTestId('output')).toContainText(`main.py as ${PICO}`);
+    await expect.poll(printed, { timeout: 60_000 }).toContain('ready');
+    expect((await printed()).match(/no lvgl/g)).toHaveLength(2);
+    expect(await printed()).not.toContain('lvgl is there');
+    expect((await page.getByTestId('sim-screen').boundingBox())?.height).toBeLessThan(5);
+    await page.getByTestId('sim-terminal').click();
+    await page.keyboard.type('hello');
+    await expect.poll(printed).toContain('typed hello');
+
+    // the page is a display: a program for this board has none
+    expect(await page.evaluate(() => window.lmsStudio.studio?.programInBrowser())).toBe(false);
+    expect(await errors(page)).toContainEqual(
+      expect.stringContaining('disconnect from the board without LVGL first'),
+    );
+  });
+
+  test('is made in the Board Profile Manager, and is then in Connect to', async ({ page }) => {
+    await start(page);
+    await menu(page, 'Device', 'Manage Board Profiles…');
+    const dialog = page.locator('lms-dialogs dialog[open]');
+    await dialog.getByRole('button', { name: 'New without LVGL' }).click();
+    await dialog.locator('#profile-name').fill('My Pico');
+    await dialog.locator('#profile-name').press('Enter');
+    const row = dialog.getByTestId('profiles').locator('tbody tr', { hasText: 'My Pico' });
+    await expect(row).toContainText('No LVGL');
+    await expect(row).toContainText('Valid');
+    await expect(dialog.locator('#profile-logicalWidth')).toHaveCount(0);
+    await expect(dialog.getByTestId('profile-note')).toContainText('runs programs, not projects');
+    await dialog.getByRole('button', { name: 'Apply' }).click();
+    await expect(dialog).toHaveCount(0);
+    const boards = await page.evaluate(() => window.lmsStudio.studio?.device?.connectToBoards());
+    expect(boards?.plain.map((board) => board.name)).toContain('My Pico');
+  });
+});

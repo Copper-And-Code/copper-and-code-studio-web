@@ -46,7 +46,7 @@ export interface RunView {
   terminal(text: string): void;
   clearTerminal(): void;
   focusTerminal(): void;
-  state(state: SimState, program: boolean): void;
+  state(state: SimState, program: boolean, display: boolean): void;
   status(message: string): void;
 }
 
@@ -63,6 +63,8 @@ export interface RunHooks {
   saveProgram(entry: Location): Promise<Location | null>;
   /** The .py file of the current tab: Run Program offers it first. */
   currentPythonFile(): Location | null;
+  /** The board without LVGL of the session, if any: a program runs as that board, with no display. */
+  plainBoard(): { id: string; name: string } | null;
 }
 
 /** A frame line of a traceback: File "<name>", line <n>. */
@@ -193,7 +195,7 @@ export class RunController {
           }
         },
         state: (state) => {
-          view.state(state, this.simulator.mode === 'program');
+          view.state(state, this.simulator.mode === 'program', this.simulator.display);
           const mode = this.simulator.mode;
           if (mode === 'frame') return; // the first frame for a test, not a run
           if (state === 'running') capture.emit('simulator-started', { mode });
@@ -451,19 +453,29 @@ export class RunController {
       this.transcript = '';
       this.printed = '';
       view.clearTerminal();
+      const plain = this.options.hooks.plainBoard();
+      const name = baseName(entry.path);
+      const flashName = `simulator/${key}/flash`;
       view.output(
-        tr('Program {name}, {width}×{height}; its flash is {flash}', {
-          name: baseName(entry.path),
-          width: prepared.width,
-          height: prepared.height,
-          flash: `simulator/${key}/flash`,
-        }) + '\n',
+        (plain
+          ? tr('Program {name} as {board}, without a display; its flash is {flash}', {
+              name,
+              board: plain.name,
+              flash: flashName,
+            })
+          : tr('Program {name}, {width}×{height}; its flash is {flash}', {
+              name,
+              width: prepared.width,
+              height: prepared.height,
+              flash: flashName,
+            })) + '\n',
       );
       await this.simulator.start({
         mode: 'program',
         width: prepared.width,
         height: prepared.height,
-        board: prepared.board,
+        board: plain?.id ?? prepared.board,
+        display: plain === null,
         entry: prepared.entry,
         system,
         files,

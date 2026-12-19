@@ -5,6 +5,9 @@
 //   LMS_BOARD_PORT=/dev/ttyUSB0 LMS_BOARD_PROFILE=esp32_4848s040_480 \
 //     npx vitest run -c vitest.py.config.ts tests/hw/
 //
+// LMS_BOARD_PROFILE=generic_micropython is for a board without LVGL: it also runs a code of (General)
+// from the memory of the board.
+//
 // The port is reached through tests/hw/serial-bridge.py (pyserial; LMS_BOARD_PYTHON names the
 // Python, python3 by default), which sets DTR and RTS as the page does: RTS low for the STM32's
 // UART adapter, as upstream's UartTransport.
@@ -156,6 +159,44 @@ describe.skipIf(!DEVICE)(`the board on ${DEVICE}`, () => {
     folderFree = true;
     console.log(reply.result.map((e) => e.name + (e.dir ? '/' : '')).join('  '));
   }, 60_000);
+
+  it.runIf(PROFILE === 'generic_micropython')(
+    'without LVGL: runs (General) from its memory, writes no file, stops a loop, refuses a project',
+    async () => {
+      const names = async () =>
+        (await call<{ name: string }[]>('list_dir', '/')).result.map((e) => e.name);
+      const before = await names();
+      /** As Start on the Code tab: src/app/device.ts runGeneralCode. */
+      const start = async (code: string) => {
+        py.runPython(
+          `import lms_bridge\nlms_bridge._doc().project.code.module = ${JSON.stringify(code)}`,
+        );
+        const loaded = await call<{ line: string }>('load_code');
+        expect(loaded.error?.output ?? loaded.error?.traceback ?? '').toBe('');
+        await call('leave_raw');
+        link.clear();
+        const from = consoleText.length;
+        type(`\x03${loaded.result.line}\r`);
+        return from;
+      };
+      let from = await start(
+        'import sys\nprint("general", 6 * 7)\nprint("key", sys.stdin.read(1))',
+      );
+      await waitFor('general 42', from);
+      type('k');
+      await waitFor('key k', from);
+      from = await start(
+        'import time\nn = 0\nwhile True:\n    n += 1\n    print("n", n)\n    time.sleep_ms(50)',
+      );
+      await waitFor('n 10', from);
+      const stopped = await call<string>('stop');
+      expect(stopped.error?.output ?? stopped.error?.traceback ?? '').toBe('');
+      expect(stopped.result).toContain('LMS_STOPPED');
+      expect(await names()).toEqual(before);
+      expect((await call('upload', true)).error?.code).toBe('device.profile.plain');
+    },
+    120_000,
+  );
 
   it('uploads the shell example and runs it', async () => {
     requireFreeFolder();

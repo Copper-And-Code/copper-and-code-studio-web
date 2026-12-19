@@ -12,12 +12,15 @@ import { TEXT_SIZE_EVENT, codeFontPixels } from './text-size.ts';
 export class SimPanel extends LitElement {
   static override properties = {
     program: { type: Boolean, reflect: true },
+    plain: { type: Boolean, reflect: true },
     status: { state: true },
   };
 
   /** The element the simulator puts its iframe in. */
   readonly screen = document.createElement('div');
   program = false;
+  /** A program of a board without LVGL: the terminal alone. */
+  plain = false;
   status = tr('Simulator stopped');
   private terminal: Terminal | null = null;
   private fit: FitAddon | null = null;
@@ -51,6 +54,14 @@ export class SimPanel extends LitElement {
         width: 100%;
         height: 100%;
         border: 0;
+      }
+      /* Not display: none. The runtime waits on this frame's clock, which browsers slow down or
+         stop in a frame that is not shown. */
+      :host([plain]) .screen {
+        flex: 0 0 1px;
+        min-height: 1px;
+        opacity: 0;
+        pointer-events: none;
       }
       .terminal {
         display: none;

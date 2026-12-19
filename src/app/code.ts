@@ -330,6 +330,11 @@ export class CodeController {
     this.scheduleCheck();
   }
 
+  /** Every edit typed so far is in the project: for what reads the code right after a key. */
+  settled(): Promise<void> {
+    return this.editing;
+  }
+
   private adoptState(state: DocState): void {
     this.adopting = true;
     try {

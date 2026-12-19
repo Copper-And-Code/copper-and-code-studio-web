@@ -52,6 +52,8 @@ interface Profile {
   name: string;
   adapter: string;
   revision: number;
+  /** "plain": a board without LVGL, which has none of the display fields below. */
+  kind?: string;
   logicalWidth: number;
   logicalHeight: number;
   physicalWidth: number;
@@ -61,6 +63,8 @@ interface Profile {
   diagnostics?: { code: string; path: string }[];
   [key: string]: unknown;
 }
+
+const isPlain = (profile: Profile) => profile.kind === 'plain';
 
 /** [field, label shown (none: beside the one before), what a screen reader says, min, max] */
 const PROFILE_NUMBERS: [keyof Profile, string, string, number, number][] = [
@@ -117,8 +121,8 @@ export async function manageProfiles(
     profiles.set(profile.id, profile);
     refresh();
   };
-  const add = async (source?: Profile) => {
-    const profile = await python.call<Profile>('profile_new', source ? strip(source) : null);
+  const add = async (source?: Profile, plain = false) => {
+    const profile = await python.call<Profile>('profile_new', source ? strip(source) : null, plain);
     await diagnose(profile);
     profiles.set(profile.id, profile);
     selected = profile.id;
@@ -205,6 +209,7 @@ export async function manageProfiles(
                 ${[
                   N_('Name'),
                   N_('Origin'),
+                  N_('Kind'),
                   N_('Adapter'),
                   N_('Logical'),
                   N_('Physical'),
@@ -235,9 +240,10 @@ export async function manageProfiles(
                       ${names().filter((name) => name === p.name).length > 1 ? `${p.name} [${p.id}]` : p.name}
                     </td>
                     <td>${tr(origins[p.origin ?? ''] ?? N_('Custom profile'))}</td>
+                    <td>${isPlain(p) ? tr('No LVGL') : 'LVGL'}</td>
                     <td>${p.adapter}</td>
-                    <td>${p.logicalWidth}×${p.logicalHeight}</td>
-                    <td>${p.physicalWidth}×${p.physicalHeight}</td>
+                    <td>${isPlain(p) ? '—' : `${p.logicalWidth}×${p.logicalHeight}`}</td>
+                    <td>${isPlain(p) ? '—' : `${p.physicalWidth}×${p.physicalHeight}`}</td>
                     <td>${p.revision}</td>
                     <td>${p.diagnostics?.length ? tr('Invalid') : tr('Valid')}</td>
                   </tr>`,
@@ -273,7 +279,9 @@ export async function manageProfiles(
                       </option>`,
                   )}
                 </select>
-                ${PROFILE_NUMBERS.map(
+                ${PROFILE_NUMBERS.filter(
+                  ([field]) => !isPlain(profile) || field === 'revision',
+                ).map(
                   ([field, label, spoken, min, max]) => html`
                     <label for="profile-${String(field)}">${label ? tr(label) : ''}</label>
                     <input
@@ -294,13 +302,24 @@ export async function manageProfiles(
                   `,
                 )}
                 <span></span>
-                <span>${tr('Driver and buffers are fixed by the adapter firmware.')}</span>
+                <span data-testid="profile-note"
+                  >${
+                    isPlain(profile)
+                      ? tr(
+                          'No LVGL: this board runs programs, not projects with pages. It has no display fields.',
+                        )
+                      : tr('Driver and buffers are fixed by the adapter firmware.')
+                  }</span
+                >
               </div>`
             : nothing
         }
         ${message ? html`<p class="problem" role="alert">${message}</p>` : nothing}
         <div class="buttons">
           <button type="button" @click=${() => void add()}>${tr('New')}</button>
+          <button type="button" @click=${() => void add(undefined, true)}>
+            ${tr('New without LVGL')}
+          </button>
           <button type="button" ?disabled=${!profile} @click=${() => profile && void add(profile)}>
             ${tr('Duplicate')}
           </button>

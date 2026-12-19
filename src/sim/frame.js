@@ -13,7 +13,8 @@
 /** @typedef {{ frames: boolean, clock: 'real' | 'manual', seed: number | null }} Capture */
 /**
  * @typedef {{ type: 'start', mode: 'project' | 'program' | 'frame', mjs?: string,
- *   wasm?: ArrayBuffer, width: number, height: number, board: string, entry: string,
+ *   wasm?: ArrayBuffer, width: number, height: number, board: string, display?: boolean,
+ *   entry: string,
  *   system: SimFile[], files: SimFile[], capture: Capture | null, token?: string }} Start
  */
 /**
@@ -455,7 +456,8 @@ async function begin(start) {
     FS.writeFile(
       '/lms_board.py',
       `WIDTH = ${Number(start.width)}\nHEIGHT = ${Number(start.height)}\n` +
-        `BOARD = ${JSON.stringify(start.board)}\nENTRY = ${JSON.stringify(start.entry)}\n`,
+        `BOARD = ${JSON.stringify(start.board)}\nENTRY = ${JSON.stringify(start.entry)}\n` +
+        `DISPLAY = ${start.display === false ? 'False' : 'True'}\n`,
     );
     FS.mkdir(FLASH);
     for (const [name, data] of start.files) {

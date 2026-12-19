@@ -58,10 +58,16 @@ export interface UploadChoice {
 export async function uploadFilesDialog(
   dialogs: Dialogs,
   settings: Settings,
+  /** The folder for programs of a board without LVGL, which has no /flash or /sd of the others. */
+  root: string | null = null,
 ): Promise<UploadChoice | null> {
   const items: Chosen[] = [];
   const selected = new Set<string>();
-  let destination = settings.get<string>('device/uploadFiles/destination', '/flash');
+  const key =
+    root === null ? 'device/uploadFiles/destination' : 'device/uploadFiles/plainDestination';
+  const destinations =
+    root === null ? DESTINATIONS : [...new Set([root, `${root.replace(/\/$/, '')}/lib`, '/'])];
+  let destination = settings.get<string>(key, root ?? '/flash');
   let compile = settings.get<boolean>('device/uploadFiles/compile', false);
   const add = (chosen: Chosen[]) => {
     const known = new Set(items.map((item) => item.name));
@@ -134,7 +140,7 @@ export async function uploadFilesDialog(
           />
         </label>
         <datalist id="upload-destinations">
-          ${DESTINATIONS.map((value) => html`<option value=${value}></option>`)}
+          ${destinations.map((value) => html`<option value=${value}></option>`)}
         </datalist>
       </p>
       <p>
@@ -173,7 +179,7 @@ export async function uploadFilesDialog(
   );
   if (!accepted) return null;
   destination = destination.trim() || '/';
-  settings.set('device/uploadFiles/destination', destination);
+  settings.set(key, destination);
   settings.set('device/uploadFiles/compile', compile);
   return { items, destination, compile };
 }

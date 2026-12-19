@@ -580,7 +580,8 @@ export class AppShell extends LitElement {
       terminal: (text: string) => panel.write(text),
       clearTerminal: () => panel.clear(),
       focusTerminal: () => panel.focusTerminal(),
-      state: (state: SimState, program: boolean) => this.simState(state, program),
+      state: (state: SimState, program: boolean, display: boolean) =>
+        this.simState(state, program, display),
       status: (message: string) => {
         if (message) this.showStatus(message);
       },
@@ -606,12 +607,13 @@ export class AppShell extends LitElement {
     });
   }
 
-  private simState(state: SimState, program: boolean): void {
+  private simState(state: SimState, program: boolean, display: boolean): void {
     const panel = this.simPanel;
     this.running = state === 'starting' || state === 'running';
     if (this.running) {
       this.studio?.show('simulator');
       panel.program = program;
+      panel.plain = program && !display;
     }
     const doc = this.doc;
     switch (state) {
@@ -620,7 +622,9 @@ export class AppShell extends LitElement {
         break;
       case 'running':
         panel.status = program
-          ? tr('Program running')
+          ? display
+            ? tr('Program running')
+            : tr('Program running, without a display')
           : `${doc?.display.width ?? ''}×${doc?.display.height ?? ''} RGB565`;
         break;
       case 'ended':
