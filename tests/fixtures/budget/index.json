@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.11",
+  "upstreamVersion": "0.9.12",
   "budgets": {
     "1024x600/block-drop": {
       "flash": 56788,
@@ -7,9 +7,9 @@
       "flashByName": 56788
     },
     "1024x600/bricks": {
-      "flash": 28063,
+      "flash": 28061,
       "ram": 48608,
-      "flashByName": 28063
+      "flashByName": 28061
     },
     "1024x600/c64-keyboard": {
       "flash": 57401,
@@ -57,9 +57,9 @@
       "flashByName": 80888
     },
     "1024x600/repeat": {
-      "flash": 19322,
-      "ram": 20640,
-      "flashByName": 19322
+      "flash": 19341,
+      "ram": 20768,
+      "flashByName": 19341
     },
     "1024x600/settings": {
       "flash": 84057,
@@ -97,9 +97,9 @@
       "flashByName": 69361
     },
     "480x480/eim-01": {
-      "flash": 134876,
+      "flash": 134875,
       "ram": 297664,
-      "flashByName": 134876
+      "flashByName": 134875
     },
     "480x480/fifteen": {
       "flash": 18027,

@@ -295,54 +295,36 @@ def leave_raw():
     return None
 
 
-# ---- ui/device_files.py: pure functions in a module that imports Qt (upstream request 9) ----
+# ---- The rules of device/files.py, which upstream 0.9.12 moved out of Qt (upstream request 9) ----
 
-DESTINATIONS = ("/flash", "/sd", "/sd/bin", "/flash/bin", "/")
-SKIPPED = {"__pycache__", ".git", ".hg", ".svn", ".venv"}
+DESTINATIONS = ("/flash", "/sd", "/sd/bin", "/flash/bin", "/")  # ui/device_files.py, which imports Qt
 
 
 def run_line(text):
-    """What to type at the board's prompt: a file of the board runs from its folder, as __main__; anything else is code.
+    """What to type at the board's prompt: a file of the board runs from its folder; anything else is code."""
+    from copper_and_code_studio.device.files import run_line as upstream_run_line
 
-    A line that starts with / is never Python, so it is a path even with spaces or parentheses in it.
-    """
-    text = text.strip()
-    if text.endswith(".py") and (text.startswith("/") or ("(" not in text and " " not in text)):
-        path = text if text.startswith("/") else "/" + text
-        folder, name = path.rsplit("/", 1)
-        return f"import os; os.chdir({folder or '/'!r}); exec(open({name!r}).read(), {{'__name__': '__main__', '__file__': {path!r}}})"
-    return text
+    return upstream_run_line(text)
 
 
 def protected_targets(names, destination):
-    """The files that would replace what a board runs at power-on: boot.py anywhere, main.py at the top."""
-    found = []
-    for name in names:
-        target = ("/" + destination.strip("/") + "/" + name).replace("//", "/")
-        parts = target.strip("/").split("/")
-        if parts[-1] == "boot.py" or (parts[-1] == "main.py" and len(parts) <= 2):
-            found.append(target)
-    return found
+    """The files that would replace what a board runs at power-on."""
+    from copper_and_code_studio.device.files import protected_targets as upstream_targets
+
+    return upstream_targets([(None, name) for name in names], destination)
 
 
 def shadowed_modules(names, entries):
-    """Names that would be both a folder and a module (.py or .mpy) in the destination, because of this upload."""
-    folders = {entry["name"] for entry in entries if entry["dir"]}
-    modules = {entry["name"].rsplit(".", 1)[0] for entry in entries if not entry["dir"] and entry["name"].endswith((".py", ".mpy"))}
-    new = set()
-    for name in names:
-        parts = name.strip("/").split("/")
-        if len(parts) > 1:
-            folders.add(parts[0])
-            new.add(parts[0])
-        elif parts[0].endswith((".py", ".mpy")):
-            modules.add(parts[0].rsplit(".", 1)[0])
-            new.add(parts[0].rsplit(".", 1)[0])
-    return sorted(name for name in folders & modules if name in new)
+    """Names that would be both a folder and a module in the destination, because of this upload."""
+    from copper_and_code_studio.device.files import shadowed_modules as upstream_shadowed
+
+    return upstream_shadowed([(None, name) for name in names], entries)
 
 
 def skipped(relative):
     """folder_items' rule: a part that is a cache, a version-control folder or hidden is left out."""
+    from copper_and_code_studio.device.files import SKIPPED
+
     return any(part in SKIPPED or part.startswith(".") for part in relative.split("/"))
 
 
@@ -363,12 +345,12 @@ def upload_files(names, destination, compile_python=False):
 
 
 def program_root():
-    """_board_program_root: the flash of the STM32 boards, else the root. A project without a board
-    has the root too, as upstream: the connection then says that a board profile is needed."""
+    """device/files.py program_root: the flash of the STM32 boards, else the root. A project without a
+    board has the root too, as upstream: the connection then says that a board profile is needed."""
+    from copper_and_code_studio.device.files import program_root as upstream_root
     import lms_bridge
 
-    board = lms_bridge._doc().project.board or {}
-    return "/flash" if str(board.get("config", {}).get("appRoot", "")).startswith("/flash") else "/"
+    return upstream_root(lms_bridge._doc().project.board)
 
 
 METHODS = {

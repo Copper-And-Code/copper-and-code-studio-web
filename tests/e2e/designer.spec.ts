@@ -17,10 +17,12 @@ interface Index {
 
 const FIXTURES = new URL('../fixtures/previews/', import.meta.url);
 const index = JSON.parse(readFileSync(new URL('index.json', FIXTURES), 'utf-8')) as Index;
-/** The boards that come with upstream: their number changes with its tags. */
-const BOARDS = readdirSync(
-  new URL('../../upstream/copper_and_code_studio/boards/', import.meta.url),
-).filter((name) => name.endsWith('.json')).length;
+/** The boards with LVGL that come with upstream: their number changes with its tags. */
+const BOARDS_DIR = new URL('../../upstream/copper_and_code_studio/boards/', import.meta.url);
+const BOARDS = readdirSync(BOARDS_DIR)
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => JSON.parse(readFileSync(new URL(name, BOARDS_DIR), 'utf8')) as { kind?: string })
+  .filter((board) => board.kind !== 'plain').length;
 
 async function start(page: Page) {
   await page.goto('./');
