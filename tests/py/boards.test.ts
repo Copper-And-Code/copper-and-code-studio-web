@@ -14,13 +14,16 @@ const BOARDS = join(ROOT, 'upstream/copper_and_code_studio/boards');
 
 interface BoardFile {
   id: string;
+  kind?: string;
   logicalWidth: number;
   logicalHeight: number;
 }
 
-const files = readdirSync(BOARDS)
+const all = readdirSync(BOARDS)
   .filter((name) => name.endsWith('.json'))
   .map((name) => JSON.parse(readFileSync(join(BOARDS, name), 'utf8')) as BoardFile);
+/** The boards with LVGL: those without it (upstream 0.9.12) run programs only, not in the web yet. */
+const files = all.filter((file) => file.kind !== 'plain');
 
 let py: PyodideInterface;
 let call: PythonCall;
@@ -36,7 +39,7 @@ beforeAll(async () => {
   );
 }, 120_000);
 
-it('the IDE lists every board of upstream, with its size', () => {
+it('the IDE lists every board of upstream with LVGL, with its size', () => {
   const reply = call('profiles', []);
   if (!reply.ok) throw new Error(reply.error.traceback ?? reply.error.message);
   const listed = (
@@ -100,6 +103,40 @@ json.dumps({
 `) as string,
   ) as { modules: boolean; size: boolean; id: string };
   expect(result).toEqual({ modules: true, size: true, id });
+});
+
+it('a board without LVGL is in no list, is not hidden by Apply, and is refused from a file', () => {
+  const ask = <T>(method: string, ...args: unknown[]) => {
+    const reply = call(method, args);
+    if (!reply.ok) throw new Error(reply.error.traceback ?? reply.error.message);
+    return reply.result as T;
+  };
+  const plain = all.filter((file) => file.kind === 'plain');
+  expect(plain.map((file) => file.id)).toEqual(['generic_micropython']);
+  const ids = files.map((file) => file.id).sort();
+  const manager = ask<{ profiles: BoardFile[] }>('profiles_manager').profiles;
+  expect(manager.map((profile) => profile.id).sort()).toEqual(ids);
+  const hidden = ask<BoardFile[]>('profiles_hidden');
+  expect(hidden.map((profile) => profile.id).sort()).toEqual(ids);
+  expect(ask<BoardFile>('profile_new', null).logicalWidth).toBeGreaterThan(0);
+  expect(ask('resolution_menu')).toBeTruthy();
+  expect(ask<{ profiles: unknown[] }>('project_settings_view').profiles).toHaveLength(ids.length);
+
+  ask('profiles_apply', manager);
+  expect(
+    JSON.parse(
+      py.runPython(`
+import json
+from copper_and_code_studio.core.boards import ProfileStore
+json.dumps(ProfileStore.tolerant().hidden)
+`) as string,
+    ),
+  ).toEqual([]);
+
+  py.FS.writeFile('/tmp/board-profile.json', JSON.stringify({ ...plain[0], id: 'my_pico' }));
+  const imported = ask<{ error: string | null; profile: unknown }>('profile_import');
+  expect(imported.profile).toBeNull();
+  expect(imported.error).toContain('has no LVGL');
 });
 
 function byId(a: { id: string }, b: { id: string }): number {

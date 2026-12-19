@@ -1180,3 +1180,24 @@ its DAC), adds an SPDX line to the head of its Python files, and renames `mpy-lv
   first line (`tests/fixtures/mpy-cross.json`).
 - **Install Firmware offers the boards' `v0.1.14`**, read from upstream's `RELEASE` by
   `tests/e2e/install-firmware.spec.ts`.
+
+## Upstream v0.9.12 (2026-12-19)
+
+Upstream `v0.9.12` adds the boards without LVGL: a profile of kind `plain`, without display fields,
+and a built-in one, `generic_micropython`. For the web:
+
+- **The web leaves them out for now.** Its bridge read the size of every profile, so the new one
+  stopped the lists of boards, the resolutions, the project settings and the profile manager with
+  a `KeyError`. They now use upstream's `ProfileStore.display_profiles()`. The manager neither
+  shows the built-in board without LVGL nor records it as hidden on Apply, and Import… refuses
+  such a board with upstream's message (`tests/py/boards.test.ts`). **Why** not the whole feature
+  at once: it needs an interface of its own (Device → Connect to, Start from the memory of the
+  board, the simulator without a display), which is a change apart from the move of the tag.
+- **The copies of `run_line`, `protected_targets` and `shadowed_modules` are gone**: upstream moved
+  them to `device/files.py`, without Qt (upstream request 9), and `py/lms_board.py` calls them.
+- **The runtime assets did not change**: `SHA256SUMS.txt` of the release has the sha256 of
+  `v0.9.11`'s; only the tag, the names and the urls of `runtime.lock.json` moved. The fix of the
+  lost Ctrl-C is in the desktop's simulator on Linux.
+- **The fixtures**: the previews of EIM-01 at 480×480 say "ECOSYSTEM", as its texts are now in
+  English in the project, and its web folder follows the new name.
+- "Open Project" left upstream's Italian catalogue, and is in `src/i18n/it-web.json`.

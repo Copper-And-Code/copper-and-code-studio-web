@@ -206,6 +206,9 @@ which can drift from upstream.
 **Test.** The existing tests of the four functions, importing them from the new module without
 PySide6 installed.
 
+**State on 19 December 2026.** Done in `v0.9.12`: `device/files.py` has the four functions and
+`SKIPPED`, and the web IDE calls them. `DESTINATIONS` is still in `ui/device_files.py`.
+
 ## 10. No swap interval before the main loop
 
 **What.** In the web runtime, do not set the swap interval (SDL's `SDL_GL_SetSwapInterval`,

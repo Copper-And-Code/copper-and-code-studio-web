@@ -169,10 +169,11 @@ def new_project_defaults():
 
 
 def profiles():
-    """The board profiles, as the desktop's profile store lists them."""
+    """The board profiles with LVGL, as the desktop's profile store lists them. The boards without
+    LVGL (upstream 0.9.12) run programs through the Device menu, which the web does not have yet."""
     from copper_and_code_studio.core.boards import ProfileStore
 
-    return [{"id": profile["id"], "name": profile.get("name", profile["id"]), "width": profile["logicalWidth"], "height": profile["logicalHeight"], "origin": profile["origin"]} for profile in ProfileStore.tolerant().profiles()]
+    return [{"id": profile["id"], "name": profile.get("name", profile["id"]), "width": profile["logicalWidth"], "height": profile["logicalHeight"], "origin": profile["origin"]} for profile in ProfileStore.tolerant().display_profiles()]
 
 
 def firmware_plans():
@@ -771,7 +772,7 @@ def project_settings_view():
     from copper_and_code_studio.core.i18n import tr
 
     project = _doc().project
-    profiles = _profile_store().profiles()
+    profiles = _profile_store().display_profiles()
     boards = {}
     for profile in profiles:
         boards.setdefault((profile["logicalWidth"], profile["logicalHeight"]), []).append(_board_name(profile))
@@ -802,7 +803,7 @@ def doc_project_settings(width, height, profile_key, mode):
 
     document = _doc()
     project = document.project
-    choices = ([copy.deepcopy(project.board)] if project.board else []) + _profile_store().profiles()
+    choices = ([copy.deepcopy(project.board)] if project.board else []) + _profile_store().display_profiles()
     profile = choices[int(profile_key)] if profile_key is not None else None
 
     def mutate(project):
@@ -841,7 +842,7 @@ def profiles_manager():
     from copper_and_code_studio.core.boards import ADAPTERS, profile_diagnostics
 
     store = _profile_store()
-    profiles = store.profiles()
+    profiles = store.display_profiles()
     return {"profiles": [{**profile, "diagnostics": profile_diagnostics(profile)} for profile in profiles], "adapters": sorted(ADAPTERS), "loadError": store.load_error}
 
 
@@ -873,11 +874,13 @@ def profile_default(profile_id):
 
 def profiles_hidden():
     """ProfileManagerDialog.restore_hidden: the built-in profiles, as customised if they were."""
-    from copper_and_code_studio.core.boards import builtin_profiles
+    from copper_and_code_studio.core.boards import builtin_profiles, is_plain
 
     customized = _profile_store().snapshot()["custom"]
     restored = []
     for default in builtin_profiles():
+        if is_plain(default):  # not in the web's manager
+            continue
         profile = copy.deepcopy(customized.get(default["id"], default))
         profile["origin"] = "custom" if default["id"] in customized else "builtin"
         restored.append(profile)
@@ -886,13 +889,13 @@ def profiles_hidden():
 
 def profiles_apply(profiles):
     """ProfileManagerDialog.apply_to_store: the custom and imported profiles, the hidden built-in ones."""
-    from copper_and_code_studio.core.boards import builtin_profiles, portable_profile
+    from copper_and_code_studio.core.boards import builtin_profiles, is_plain, portable_profile
 
     store = _profile_store()
     custom = {profile["id"]: portable_profile(profile) for profile in profiles if profile.get("origin") in ("custom", "imported")}
     imported = [profile["id"] for profile in profiles if profile.get("origin") == "imported"]
     ids = {profile["id"] for profile in profiles}
-    hidden = [profile["id"] for profile in builtin_profiles() if profile["id"] not in ids]
+    hidden = [profile["id"] for profile in builtin_profiles() if profile["id"] not in ids and not is_plain(profile)]
     previous = store.snapshot()
     store.restore({"custom": custom, "hidden": hidden, "imported": imported})
     try:
@@ -908,8 +911,9 @@ PROFILE_FILE = "/tmp/board-profile.json"
 
 def profile_import(path=PROFILE_FILE):
     """ProfileManagerDialog.import_file: the board in a .json file, checked as upstream's
-    read_profile_file checks it; kept with Apply. A built-in id is refused."""
-    from copper_and_code_studio.core.boards import ProfileError, builtin_profiles, profile_diagnostics, profile_error_text, read_profile_file
+    read_profile_file checks it; kept with Apply. A built-in id is refused, and so is a board
+    without LVGL: the web has no use for it yet."""
+    from copper_and_code_studio.core.boards import ProfileError, builtin_profiles, is_plain, plain_refusal, profile_diagnostics, profile_error_text, read_profile_file
 
     try:
         profile = read_profile_file(path)
@@ -919,6 +923,8 @@ def profile_import(path=PROFILE_FILE):
         return {"error": str(exc), "profile": None}
     if profile["id"] in {item["id"] for item in builtin_profiles()}:
         return {"error": profile_error_text(ProfileError("profile.import.builtin", id=profile["id"])), "profile": None}
+    if is_plain(profile):
+        return {"error": plain_refusal(profile), "profile": None}
     profile["origin"] = "imported"
     profile["diagnostics"] = profile_diagnostics(profile)
     return {"error": None, "profile": profile}
@@ -1585,7 +1591,7 @@ def resolution_menu():
     from copper_and_code_studio.core.boards import ProfileStore
 
     boards = {}
-    for profile in ProfileStore.tolerant().profiles():
+    for profile in ProfileStore.tolerant().display_profiles():
         boards.setdefault((profile["logicalWidth"], profile["logicalHeight"]), []).append(_board_name(profile))
     display = _doc().project.display
     return {

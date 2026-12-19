@@ -257,15 +257,6 @@ json.dumps({p["id"]: portable_profile(p) for p in ProfileStore().profiles()})
       "import os; os.chdir('/flash/my game'); exec(open('main.py').read(), {'__name__': '__main__', '__file__': '/flash/my game/main.py'})",
     );
     expect((await call('run_line', 'q = open("a").py')).result).toBe('q = open("a").py');
-    // upstream's module imports Qt, so py/lms_board.py has a copy: the same function, to the letter
-    const source = (file: string) =>
-      /^def run_line\(text\):\n(?:(?: {4}.*)?\n)*/m.exec(
-        readFileSync(join(ROOT, file), 'utf8'),
-      )?.[0];
-    expect(source('py/lms_board.py')).toContain('return text\n');
-    expect(source('py/lms_board.py')).toBe(
-      source('upstream/copper_and_code_studio/ui/device_files.py'),
-    );
   });
 
   it('runs the app, updates it live, and stops it', async () => {

@@ -3,7 +3,7 @@
 Each feature of the desktop Copper and Code Studio is **done**, **partial** (what is missing) or **not
 started**. A feature is marked only as far as a test or the owner has verified it.
 
-Upstream: the submodule in `upstream/` points to the tag `v0.9.11`.
+Upstream: the submodule in `upstream/` points to the tag `v0.9.12`.
 
 ## Features
 
@@ -107,30 +107,35 @@ the IDE through mpremote, as the ESP32 does, and need no code of their own here.
 connected to the web IDE, and upstream's `docs/boards.md` says its own trial of them with the
 desktop IDE is in progress.
 
+Upstream `v0.9.12` adds the boards without LVGL (a profile of kind `plain`, and the built-in
+Generic MicroPython board): the desktop connects to them with Device → Connect to and runs programs
+and files there. **Not in the web IDE yet**: it lists only the boards with LVGL, and Import…
+refuses a board without it, with upstream's message.
+
 ### Upstream's tests
 
 `tests/py/upstream-tests.mjs` runs upstream's whole pytest suite in Pyodide under Node, with
 upstream's dependencies apart from Qt (pyserial 3.5, mpremote 1.29.0) and its test tools
-(pytest 9.0.2, hypothesis 6.170.14). In Pyodide on `v0.9.11`, 14 December 2026; on the host on
+(pytest 9.0.2, hypothesis 6.170.14). In Pyodide on `v0.9.12`, 19 December 2026; on the host on
 `v0.7.0`, 14 November 2026 (not run again since):
 
 |                                                                 | Pyodide               | Host, CPython 3.11 without Qt |
 | --------------------------------------------------------------- | --------------------- | ----------------------------- |
-| passed                                                          | 951                   | 641                           |
-| skipped (a native runtime, LVGL, Wine or `mpy-cross` not built) | 281                   | 248                           |
-| excluded                                                        | 30 files and 56 tests |                               |
+| passed                                                          | 962                   | 641                           |
+| skipped (a native runtime, LVGL, Wine or `mpy-cross` not built) | 302                   | 248                           |
+| excluded                                                        | 31 files and 60 tests |                               |
 | failed outside the exclusions                                   | **0**                 |                               |
 
 Every exclusion is listed with its reason in `tests/py/exclusions.json`:
 
-- 29 files import PySide6 when they load (tests of the Qt UI, or core tests mixed with them:
+- 30 files import PySide6 when they load (tests of the Qt UI, or core tests mixed with them:
   upstream request 4), and `tests/manual`, the suites the desktop runs by hand with
   `pytest --manual`;
 - 14 tests need a server of an example over TCP on localhost, from a thread: 4 of the FTP server
   of the ftp-server example, 5 of `tools/board_sd.py --ftp` through that server (`v0.9.5`) and 5
   of the web server of the photo-frame example (the other tests of the files run: the file names,
   and the start without sockets);
-- 22 tests use pytest-qt's `qtbot`, and 1 reads a PNG back with PySide6;
+- 26 tests use pytest-qt's `qtbot`, and 1 reads a PNG back with PySide6;
 - 5 compile C with `make` and the LVGL sources, which the owner left out;
 - 4 need the native `mpy-cross` or the IDE in a process, and fail on the host as well;
 - 7 pass on the host and not in Pyodide, because they start a process or a thread: 4 tests of
