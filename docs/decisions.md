@@ -1219,3 +1219,20 @@ left out. What is the web's own:
 - **Connect waits for a port being closed**: a change of board closes the port and opens it again
   at once.
 - No demo board without LVGL: the simulator runs the same programs.
+
+## Upstream v0.10.0 (2026-12-23)
+
+- **The new board, the firmware and the time limit of a copy need no code of the web's own**: they
+  are upstream's data and `device/service.py`, which run in Pyodide. esptool-js writes the ESP32-P4
+  as it is (`tests/unit/esp-flash.test.ts`).
+- **The note of a failed upload is shown as on the desktop**, and "app active" goes away when the
+  upload had already reset the board: `py/lms_board.py` hands the page `note` and `appStopped`.
+- **Following changes made outside, and the turns with an AI agent, are left out.** The turns are
+  notes of processes in the desktop's configuration folder, which a page cannot see; to follow a
+  file needs an interface of its own, a change apart from the move of the tag.
+- **Undo and Redo stay as they are.** The desktop switches them off while the simulator runs, "like
+  every other change": the web does not lock the designer at all yet (`docs/status.md`), and locking
+  those two alone would protect nothing.
+- **Fit to Window needs nothing**: the web takes its room without the scroll bars that are there.
+- **The runtime assets did not change** (same sha256 as `v0.9.12`'s): only the tag, the names and
+  the urls of `runtime.lock.json` moved.

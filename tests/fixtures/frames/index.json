@@ -1,5 +1,5 @@
 {
-  "upstreamVersion": "0.9.12",
+  "upstreamVersion": "0.10.0",
   "frames": {
     "1024x600/bricks": {
       "page": "main",

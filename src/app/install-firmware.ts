@@ -1,7 +1,7 @@
 // Device → Install Firmware…: MicroPython with LVGL on a board, with the way in its chip has, as
 // upstream's ui/firmware_dialog.py and device/firmware.py do on the desktop:
 //
-// - esptool-js over Web Serial, for the ESP32-4848S040 (the desktop runs esptool);
+// - esptool-js over Web Serial, for the ESP32 boards (the desktop runs esptool);
 // - DFU over WebUSB, for the STM32H743 boards, from the bootloader in the ROM (the desktop runs
 //   dfu-util);
 // - a copy of the .uf2 file to the drive the RP2350 shows in its bootloader, through the folder

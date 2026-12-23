@@ -13,6 +13,9 @@ export interface PythonError {
   /** DeviceError only: mapped errors (a syntax error of the project) and warnings found before. */
   errors?: unknown[];
   warnings?: string[];
+  /** DeviceError only: what a copy that failed left undone, and whether the board's app stopped. */
+  note?: string;
+  appStopped?: boolean;
 }
 
 export type BridgeReply = { ok: true; result: unknown } | { ok: false; error: PythonError };

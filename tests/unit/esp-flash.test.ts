@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls: string[] = [];
 let failWrite = false;
+let found = 'ESP32-S3 (QFN56) (revision v0.2)';
 
 vi.mock('esptool-js', () => ({
   Transport: class {
@@ -18,7 +19,7 @@ vi.mock('esptool-js', () => ({
     }
     async main() {
       calls.push('main');
-      return 'ESP32-S3 (QFN56) (revision v0.2)';
+      return found;
     }
     async eraseFlash() {
       calls.push('erase');
@@ -50,6 +51,7 @@ describe('esptoolFlasher', () => {
   beforeEach(() => {
     calls.length = 0;
     failWrite = false;
+    found = 'ESP32-S3 (QFN56) (revision v0.2)';
   });
   const choice = { name: 'fw.bin', data: new Uint8Array(4), address: 0, erase: true, baud: 460800 };
 
@@ -111,5 +113,15 @@ describe('esptoolFlasher', () => {
       },
     );
     expect(calls).toContain('write 0 4 keep true');
+  });
+
+  it('writes the ESP32-P4 of the JC1060P470C-I-W-Y at its own address', async () => {
+    found = 'ESP32-P4 (revision v1.3)'; // as esptool-js describes it
+    await esptoolFlasher(
+      {} as SerialPort,
+      { ...choice, chip: 'esp32p4', address: 0x2000, erase: false },
+      { line: () => {}, progress: () => {} },
+    );
+    expect(calls).toContain('write 8192 4 keep true');
   });
 });

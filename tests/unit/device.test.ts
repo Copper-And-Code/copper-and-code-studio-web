@@ -24,7 +24,11 @@ function bench(answer: Answer) {
               kind: 'reply',
               id,
               ok: false,
-              error: { type: 'DeviceError', message: String(error) },
+              error: {
+                type: 'DeviceError',
+                message: String(error),
+                ...(error as { device?: object }).device,
+              },
             },
           } as never),
       );
@@ -123,6 +127,29 @@ const connects: Answer = (method) =>
   method === 'project_board' ? BOARD : method === 'connect' ? { compatible: true } : null;
 
 describe('DeviceController', () => {
+  it('after an upload that stopped the app of the board, says so and drops "app active"', async () => {
+    const note = 'Not copied to the board: ui.mpy. The app was not activated.';
+    let fails = false;
+    const { device, seen, settle } = bench((method) => {
+      if (method !== 'upload') return connects(method, []);
+      if (fails) {
+        const failure = { code: 'device.timeout', appStopped: true, note };
+        throw Object.assign(new Error('timeout'), { device: failure });
+      }
+      return { active: true, uploadKey: 'u', designKey: 'd', warnings: [], files: [], reused: [] };
+    });
+    await device.connectDisconnect();
+    await settle();
+    await device.upload(true);
+    await settle();
+    expect(device.appActive).toBe(true);
+    fails = true;
+    await device.upload(true);
+    await settle();
+    expect(device.appActive).toBe(false);
+    expect(seen.statuses.at(-1)).toBe(`Device Error: ${note}`);
+  });
+
   it('fails a board file operation at once when no board is connected', async () => {
     const { device, log } = bench(connects);
     // _board_task: not kept for whichever board is connected next
