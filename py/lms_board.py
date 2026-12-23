@@ -426,7 +426,9 @@ def _error(error):
     if isinstance(error, DeviceError):
         from copper_and_code_studio.core.i18n import device_error_text
 
-        reply.update(code=error.code, output=error.output, errors=error.errors, warnings=error.warnings, text=device_error_text(error.code, error.output))
+        # what a copy that failed left undone, and whether the board was reset before it
+        note, stopped = getattr(error, "note", ""), getattr(error, "app_stopped", False)
+        reply.update(code=error.code, output=error.output, errors=error.errors, warnings=error.warnings, note=note, appStopped=stopped, text=device_error_text(error.code, error.output, note))
     return reply
 
 

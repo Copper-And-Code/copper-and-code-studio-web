@@ -118,7 +118,11 @@ board_os.sep = '/'
 board_os.uname = lambda: ('fake', 'fake', '1.0', 'v1.0', 'fake')
 FREE_BLOCKS = [1500]
 
+FAIL_WRITE = ['']
+
 def _open(path, mode='r', *args, **kwargs):
+    if FAIL_WRITE[0] and FAIL_WRITE[0] in str(path) and ('w' in mode or 'a' in mode):
+        raise _oserror(OSError(errno.ENOSPC, 'ENOSPC'))
     try:
         return builtins.open(_real(path), mode, *args, **kwargs)
     except OSError as exc:
@@ -368,6 +372,11 @@ export class FakeBoard implements Wire {
 
   setFree(blocks: number): void {
     this.py.globals.get('FREE_BLOCKS').set(0, blocks);
+  }
+
+  /** From now on a file whose path has this in it cannot be written. */
+  failWrites(part: string): void {
+    this.py.globals.get('FAIL_WRITE').set(0, part);
   }
 
   get state(): Mode {

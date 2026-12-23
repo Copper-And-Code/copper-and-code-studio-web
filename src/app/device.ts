@@ -402,6 +402,8 @@ export class DeviceController {
     this.next = null;
     const device = error instanceof PythonCallError ? error.device : undefined;
     const text = error instanceof Error ? error.message : String(error);
+    // the upload had reset the board: what ran there no longer does
+    if (device?.appStopped) this.appActive = false;
     this.view.message(text);
     this.hooks.showWarnings(device?.warnings ?? []);
     if (device?.errors?.length) {
@@ -409,7 +411,9 @@ export class DeviceController {
     } else {
       this.hooks.appendError(`${tr('Device Error')}: ${text}`);
     }
-    this.view.status(tr('Device Error'), 5000);
+    // what was not copied stays in the status bar, as on the desktop
+    const note = device?.note ?? '';
+    this.view.status(tr('Device Error') + (note ? `: ${note}` : ''), note ? 0 : 5000);
   }
 
   private finished(): void {

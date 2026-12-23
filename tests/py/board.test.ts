@@ -14,7 +14,15 @@ import { copyIn, ROOT, startPyodide } from './pyodide-node.mjs';
 interface Reply<T> {
   ok: boolean;
   result: T;
-  error?: { code?: string; message: string; text?: string; output?: string; traceback?: string };
+  error?: {
+    code?: string;
+    message: string;
+    text?: string;
+    output?: string;
+    traceback?: string;
+    note?: string;
+    appStopped?: boolean;
+  };
 }
 
 const PORT = 'webserial:1';
@@ -204,6 +212,19 @@ json.dumps({p["id"]: portable_profile(p) for p in ProfileStore().profiles()})
     expect(board.files().some((path) => path.startsWith(app + '.previous/'))).toBe(true);
     expect(second.result.reused).toContain('ui.mpy');
     expect(second.result.files).toEqual(expect.arrayContaining(second.result.reused));
+  }, 120_000);
+
+  it('an upload that fails names the file and says that the app was not activated', async () => {
+    const board = await plug({ width: 480, height: 480 });
+    const bridge = py.pyimport('lms_bridge').call as (method: string, json: string) => string;
+    bridge('doc_open', JSON.stringify(['/ws/weather/project.json'])); // of the upload above
+    expect((await call('connect', PORT, profiles.esp32_4848s040_480)).ok).toBe(true);
+    board.failWrites('ui.');
+    const reply = await call('upload', true);
+    expect(reply.ok).toBe(false);
+    expect(reply.error?.appStopped).toBe(true);
+    expect(reply.error?.note).toMatch(/ui\..*not activated/);
+    expect(reply.error?.text).toContain(reply.error?.note);
   }, 120_000);
 
   it('copies files of the PC, compiled, and asks what upstream asks', async () => {
