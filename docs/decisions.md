@@ -1255,8 +1255,9 @@ web goes from `v0.10.0` to `v0.10.2`:
 - **The web version of a game needs no code of the web's own to have the 16 texts**: `build/web.py`
   copies upstream's folder. The `.mpy` files never held the folder of the build here, since the page
   gives mpy-cross the name of the file; now a test holds it there, on every example.
-- **The budget's reference fell by 328 bytes for four examples without a board** (Fifteen, Frog,
-  Orbit and Sandwich Tower at 480×480): upstream gives mpy-cross the names too (request 8), and the
-  number the web showed is now the desktop's as well.
+- **The budget's reference fell**, made again at `v0.10.2`: the RAM of every example by 64 to 352
+  bytes, and the flash by 328 bytes for each of four examples without a board (Fifteen, Frog,
+  Orbit and Sandwich Tower at 480×480). For the flash, upstream gives mpy-cross the names too
+  (request 8), and the number the web showed is now the desktop's as well.
 - **The notice about the author is the one of every Copper and Code repository** (the owner,
   1 January 2027), and the README credits omnipython-lvgl in the words agreed with its maintainer.
