@@ -9,8 +9,8 @@ page designer, code editor, simulator, board over Web Serial and publishing a ga
 It runs alongside the desktop IDE and does not replace it.
 
 > **Status: release
-> [0.10.0](https://github.com/Copper-And-Code/copper-and-code-studio-web/releases/tag/v0.10.0)
-> (2026-12-24), at upstream `v0.10.0`, whose number it takes; the first was 0.9.2.** The designer, the code editor, the simulator, the board
+> [0.10.2](https://github.com/Copper-And-Code/copper-and-code-studio-web/releases/tag/v0.10.2)
+> (2027-01-01), at upstream `v0.10.2`, whose number it takes; the first was 0.9.2.** The designer, the code editor, the simulator, the board
 > over Web Serial (with LVGL or without), the web version of a game, offline use and the Italian translation are there;
 > [`docs/status.md`](docs/status.md) says, feature by feature, what is done against the desktop
 > IDE and what was tested how. Real boards have been tried from the test bench, not yet by a
@@ -71,7 +71,15 @@ the IDE generates for its users (generated code, a game's web folder, the runtim
 upstream's MIT terms, as described in `upstream/LICENSING.md`. Third-party components are listed
 in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-Copper and Code Studio Web is a personal project. Its author works at
-STMicroelectronics; the project is not part of that work, and ST does not sponsor or
-endorse it. It is not affiliated with or endorsed by LVGL or MicroPython, whose names
-belong to their owners.
+Built on [omnipython-lvgl](https://github.com/PyDevices/omnipython-lvgl) by PyDevices (contributor:
+[#6](https://github.com/PyDevices/omnipython-lvgl/pull/6),
+[#58](https://github.com/PyDevices/omnipython-lvgl/pull/58),
+[#60](https://github.com/PyDevices/omnipython-lvgl/pull/60)).
+
+Copper and Code Studio Web is a personal project. Its author works at STMicroelectronics, which
+makes the chips of some of the boards it supports; the project is not part of that work and uses
+public documentation only. It is not sponsored or endorsed by ST or by any other manufacturer of
+the boards and chips named here; their names only identify the hardware.
+
+It is not affiliated with or endorsed by MicroPython, LVGL or PyDevices, whose names belong to
+their owners.

@@ -72,6 +72,12 @@ export function shippedPackages() {
 
 const RULE = '-'.repeat(78);
 
+/** The texts of one of upstream's WebAssembly builds, as the lock names them: one for each line. */
+function runtimeTexts(kind, folder) {
+  const lock = JSON.parse(readFileSync(join(ROOT, 'runtime.lock.json'), 'utf8'));
+  return Object.keys(lock.assets[kind].licenses).map((name) => `  ../${folder}/licenses/${name}`);
+}
+
 export function thirdPartyNotices() {
   const packages = shippedPackages();
   const fontConverter = packageFolder('lv_font_conv', join(ROOT, 'package.json'));
@@ -86,9 +92,11 @@ export function thirdPartyNotices() {
     'own licence.',
     '',
     'In files of their own, with their notices next to them:',
-    '- the WebAssembly runtime of the simulator (MicroPython, LVGL, omnipython-lvgl, SDL2):',
-    '  ../runtime/licenses/',
-    '- mpy-cross in WebAssembly (MicroPython): ../mpy-cross/licenses/',
+    '- the WebAssembly runtime of the simulator (MicroPython, LVGL, omnipython-lvgl, SDL2, and',
+    '  the parts of others inside them):',
+    ...runtimeTexts('runtime', 'runtime'),
+    '- mpy-cross in WebAssembly (MicroPython):',
+    ...runtimeTexts('mpyCross', 'mpy-cross'),
     '- mpremote and platformdirs, with upstream Copper and Code Studio: inside the archive of',
     '  ../python/, each with the licence file of its package',
     '',

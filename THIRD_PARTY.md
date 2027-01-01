@@ -34,14 +34,43 @@ Licence is compatible with the GPL version 3, the IDE's licence.
 
 `micropython.mjs` and `micropython.wasm`, built by upstream's `runtime/build_web.sh` and taken from
 the asset `lms-web-runtime-<tag>.zip` of upstream's release (`runtime.lock.json`). The site
-serves their licence texts in `runtime/licenses/`, as upstream's web build does.
+serves these texts in `runtime/licenses/`, and the web version of a game has them in its
+`licenses/`.
 
-| Component                | Licence |
-| ------------------------ | ------- |
-| MicroPython              | MIT     |
-| LVGL                     | MIT     |
-| omnipython-lvgl          | MIT     |
-| SDL2 (Emscripten's port) | Zlib    |
+| Text                  | Component                                                                                 | Licence                            |
+| --------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------- |
+| `LVGL.txt`            | LVGL 9.6.0                                                                                | MIT                                |
+| `MicroPython.txt`     | MicroPython 1.29.0                                                                        | MIT                                |
+| `omnipython-lvgl.txt` | [omnipython-lvgl](https://github.com/PyDevices/omnipython-lvgl) 9.6.4 by PyDevices        | MIT                                |
+| `SDL2.txt`            | SDL2, Emscripten's port                                                                   | Zlib                               |
+| `AnimatedGIF.txt`     | AnimatedGIF by BitBank Software, inside LVGL                                              | Apache-2.0                         |
+| `code128.txt`         | code128 by LKC Technologies, inside LVGL                                                  | BSD, with two conditions           |
+| `lodepng.txt`         | LodePNG, inside LVGL                                                                      | Zlib                               |
+| `printf.txt`          | printf by Marco Paland, inside LVGL                                                       | MIT                                |
+| `qrcodegen.txt`       | the QR Code generator of Project Nayuki, inside LVGL                                      | MIT                                |
+| `Montserrat-OFL.txt`  | Montserrat, the letters of LVGL's built-in fonts                                          | SIL Open Font License 1.1          |
+| `FontAwesome5.txt`    | Font Awesome Free 5, the symbols of LVGL's built-in fonts                                 | the font SIL Open Font License 1.1 |
+| `re1.5.txt`           | re1.5, inside MicroPython                                                                 | BSD-3-Clause                       |
+| `uzlib.txt`           | uzlib, inside MicroPython                                                                 | Zlib                               |
+| `yuv2rgb.txt`         | yuv2rgb, inside SDL2                                                                      | BSD-3-Clause                       |
+| `Emscripten.txt`      | the JavaScript and the library of Emscripten; the text names dlmalloc and compiler-rt too | MIT or NCSA                        |
+| `musl.txt`            | musl, the C library of Emscripten                                                         | MIT                                |
+
+### mpy-cross in WebAssembly
+
+`mpy-cross.mjs` and `mpy-cross.wasm`, built by `scripts/build-mpy-cross-web.sh` and taken from the
+asset `lms-mpy-cross-<tag>.zip` of the same release. The site serves these texts in
+`mpy-cross/licenses/`.
+
+| Text              | Component                                                                                 | Licence     |
+| ----------------- | ----------------------------------------------------------------------------------------- | ----------- |
+| `MicroPython.txt` | MicroPython 1.29.0                                                                        | MIT         |
+| `Emscripten.txt`  | the JavaScript and the library of Emscripten; the text names dlmalloc and compiler-rt too | MIT or NCSA |
+| `musl.txt`        | musl, the C library of Emscripten                                                         | MIT         |
+
+`runtime.lock.json` names every text of the two assets with its sha256, and the build stops when one
+is missing. `tests/unit/runtime-licenses.test.ts` checks that the two tables above have them all, and
+`tests/e2e/shell.spec.ts` that the site serves them.
 
 ## Development only (not shipped)
 

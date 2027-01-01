@@ -13,7 +13,7 @@ tagged.
 | 5   | The project document without Qt                         | proposed                      |
 | 6   | The browser loaders with a host interface               | proposed                      |
 | 7   | The preview after a quick undo                          | proposed                      |
-| 8   | `.mpy` files without the temporary folder's path        | proposed                      |
+| 8   | `.mpy` files without the temporary folder's path        | done in `v0.10.2`             |
 | 9   | The board's file helpers without Qt                     | proposed                      |
 | 10  | No swap interval before the main loop                   | proposed                      |
 | 11  | Removing the folder a program ran from                  | proposed                      |

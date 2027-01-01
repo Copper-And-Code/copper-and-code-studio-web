@@ -1236,3 +1236,27 @@ left out. What is the web's own:
 - **Fit to Window needs nothing**: the web takes its room without the scroll bars that are there.
 - **The runtime assets did not change** (same sha256 as `v0.9.12`'s): only the tag, the names and
   the urls of `runtime.lock.json` moved.
+
+## Upstream v0.10.2 (2027-01-01)
+
+Upstream `v0.10.1` and `v0.10.2` are about the packages of the desktop and the apps it exports. The
+web goes from `v0.10.0` to `v0.10.2`:
+
+- **The runtime asset changed** (`lms-web-runtime-v0.10.2.zip`, sha256 `a3b72d5…`, 2822396 bytes):
+  omnipython-lvgl 9.6.4, PyDevices' release, in place of the fork, with the same LVGL 9.6.0. The
+  frames and the previews made again have the same pixels.
+- **`mpy-cross` is the same, its asset is not** (`lms-mpy-cross-v0.10.2.zip`, sha256 `5c101d2…`):
+  next to MicroPython's text it has those of Emscripten and musl, which are in it too. For that
+  `scripts/runtime-info.mjs` names three texts.
+- **`runtime.lock.json` names each licence text, with its sha256**, and `scripts/fetch-runtime.mjs`
+  stops when one is missing. **Why**: the sum of the zip says that it is the one of the release, not
+  that it is complete; those of `v0.10.0` had 4 texts and 1, and nothing said so. Each text is listed
+  in `THIRD_PARTY.md` and in the notice the About box links, and a test holds the lists to the lock.
+- **The web version of a game needs no code of the web's own to have the 16 texts**: `build/web.py`
+  copies upstream's folder. The `.mpy` files never held the folder of the build here, since the page
+  gives mpy-cross the name of the file; now a test holds it there, on every example.
+- **The budget's reference fell by 328 bytes for four examples without a board** (Fifteen, Frog,
+  Orbit and Sandwich Tower at 480×480): upstream gives mpy-cross the names too (request 8), and the
+  number the web showed is now the desktop's as well.
+- **The notice about the author is the one of every Copper and Code repository** (the owner,
+  1 January 2027), and the README credits omnipython-lvgl in the words agreed with its maintainer.

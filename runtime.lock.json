@@ -1,24 +1,47 @@
 {
-  "tag": "v0.10.0",
+  "tag": "v0.10.2",
   "assets": {
     "runtime": {
-      "asset": "lms-web-runtime-v0.10.0.zip",
-      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.10.0/lms-web-runtime-v0.10.0.zip",
-      "size": 2798103,
-      "sha256": "44d2513dced2435d936ce8301704839eb06567065ad24561513b29796905901d",
+      "asset": "lms-web-runtime-v0.10.2.zip",
+      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.10.2/lms-web-runtime-v0.10.2.zip",
+      "size": 2822396,
+      "sha256": "a3b72d57b1d12b8c657dba32b652af4f6a5fb940834cb86441d778c98e538c16",
       "files": {
-        "micropython.mjs": "19aac8021f1f18f04b2571cefc89ba94c423faae1e36c154182ab6d696137c4b",
-        "micropython.wasm": "e5b555bc4f5a6b477be034210253a8f028ae3199c8a5a76258c685ebebeafae0"
+        "micropython.mjs": "d591f4414dfdcd4e0bc0269f6ea36e4bbd4538b5d9736a19d5bfa263012d8626",
+        "micropython.wasm": "d92da1ed71f698c1f26860b926c817c74c4d71bdf72c5b1e5687ce2712f8bb4e"
+      },
+      "licenses": {
+        "AnimatedGIF.txt": "9aa644b883f50deaca4f531f35582037aef59b46eac2a8f63552f7464909f5bc",
+        "Emscripten.txt": "e8c2b511c5fe61533779b9866963d1f8b9e6f495807e5b8da2f5bdbb0da62774",
+        "FontAwesome5.txt": "bd7ac189f3a8af617dbeb6431f1afadd630a38f9b8c47e2ba95a0ed963d3f3ec",
+        "LVGL.txt": "27a80bd36832ab42d35ad60c08b2b230a807a9bc0d58e94ec1531543dc49cbe8",
+        "MicroPython.txt": "80d3459978572b5bbb1dd274a98b01a625aeff467588ad69cefdf7eb607c1306",
+        "Montserrat-OFL.txt": "90b65ff4e9048c19aa6f878a536786e3806c5b4e558cbf7fd85ce74ccb4e4259",
+        "SDL2.txt": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662",
+        "code128.txt": "799ca24fac14bc89514be9d3a12210bd715ba5b0638e6b15a24e6a498e17f3a0",
+        "lodepng.txt": "c438dd3d2a505874c0f112a260a4ac3a10140a6b5909f5c8a6fcc722165bbdf1",
+        "musl.txt": "539e8e67f2ce6b6439855b3d1377678bf4035b96c5c2d05a00ded3d7a46cf608",
+        "omnipython-lvgl.txt": "348d2243b91ae291aafb6e7ba03e8502c3c8eb239000019b2870a3e138c74fa5",
+        "printf.txt": "1afd44506fca1fd16d35490b6c55a4a70a1198dcc2b198b340cbf4429077696f",
+        "qrcodegen.txt": "6b71d5c235242838e60df3b8db6fb30e22c24a7e6dca4e31b59b6e5fa90a6542",
+        "re1.5.txt": "0acfc322054d5a48911bfabcf8f3fb990338ed74d7278fe240d3b4da67d966b0",
+        "uzlib.txt": "de0b79e8222f56e58d083dc89feefbd5510d7989e4d795a8bc2c6558a86e443a",
+        "yuv2rgb.txt": "d451dbb310754bda69446e8b0df2de292599b57740e1bdac0f43504a7a7ab520"
       }
     },
     "mpyCross": {
-      "asset": "lms-mpy-cross-v0.10.0.zip",
-      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.10.0/lms-mpy-cross-v0.10.0.zip",
-      "size": 157915,
-      "sha256": "dc72a1e1ec7c1f60e9b06657f66792620106a31bdbb3268910c3c459ff39073e",
+      "asset": "lms-mpy-cross-v0.10.2.zip",
+      "url": "https://github.com/Copper-And-Code/copper-and-code-studio/releases/download/v0.10.2/lms-mpy-cross-v0.10.2.zip",
+      "size": 162975,
+      "sha256": "5c101d2bf2f7dfe230232a518f4eef60e5779d3c2570433a5b5924177a1dfe89",
       "files": {
         "mpy-cross.mjs": "cfeb882753f875bb7e27d392c7f657fea6720a08510df7b526ac62e42f7d10d2",
         "mpy-cross.wasm": "5ae53abd0af284ee95e7898f54888a6995b6698e144c1552e8d4c27b2139e004"
+      },
+      "licenses": {
+        "Emscripten.txt": "e8c2b511c5fe61533779b9866963d1f8b9e6f495807e5b8da2f5bdbb0da62774",
+        "MicroPython.txt": "80d3459978572b5bbb1dd274a98b01a625aeff467588ad69cefdf7eb607c1306",
+        "musl.txt": "539e8e67f2ce6b6439855b3d1377678bf4035b96c5c2d05a00ded3d7a46cf608"
       }
     }
   }

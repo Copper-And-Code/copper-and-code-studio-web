@@ -1,9 +1,9 @@
 {
-  "upstreamVersion": "0.10.0",
+  "upstreamVersion": "0.10.2",
   "budgets": {
     "1024x600/block-drop": {
       "flash": 56788,
-      "ram": 136672,
+      "ram": 136544,
       "flashByName": 56788
     },
     "1024x600/bricks": {
@@ -13,147 +13,147 @@
     },
     "1024x600/c64-keyboard": {
       "flash": 57401,
-      "ram": 151456,
+      "ram": 151360,
       "flashByName": 57401
     },
     "1024x600/clock": {
       "flash": 40047,
-      "ram": 41344,
+      "ram": 41184,
       "flashByName": 40047
     },
     "1024x600/crossword": {
       "flash": 69543,
-      "ram": 195648,
+      "ram": 195392,
       "flashByName": 69543
     },
     "1024x600/eim-01": {
       "flash": 135984,
-      "ram": 300480,
+      "ram": 300352,
       "flashByName": 135984
     },
     "1024x600/fifteen": {
       "flash": 55936,
-      "ram": 55520,
+      "ram": 55392,
       "flashByName": 55936
     },
     "1024x600/forecast": {
       "flash": 105927,
-      "ram": 150368,
+      "ram": 150304,
       "flashByName": 105927
     },
     "1024x600/ftp-server": {
       "flash": 33141,
-      "ram": 74304,
+      "ram": 74176,
       "flashByName": 33141
     },
     "1024x600/ha-panel": {
       "flash": 207932,
-      "ram": 408320,
+      "ram": 407968,
       "flashByName": 207932
     },
     "1024x600/photo-frame": {
       "flash": 81314,
-      "ram": 2544288,
+      "ram": 2544096,
       "flashByName": 81314
     },
     "1024x600/repeat": {
       "flash": 19341,
-      "ram": 20768,
+      "ram": 20608,
       "flashByName": 19341
     },
     "1024x600/settings": {
       "flash": 84057,
-      "ram": 107776,
+      "ram": 107584,
       "flashByName": 84057
     },
     "1024x600/snake": {
       "flash": 29000,
-      "ram": 19072,
+      "ram": 18944,
       "flashByName": 29000
     },
     "1024x600/sysmon": {
       "flash": 13332,
-      "ram": 29024,
+      "ram": 28832,
       "flashByName": 13332
     },
     "1024x600/tictactoe": {
       "flash": 17701,
-      "ram": 28640,
+      "ram": 28576,
       "flashByName": 17701
     },
     "480x480/block-drop": {
       "flash": 56615,
-      "ram": 136672,
+      "ram": 136544,
       "flashByName": 56615
     },
     "480x480/clock": {
       "flash": 39883,
-      "ram": 40288,
+      "ram": 40128,
       "flashByName": 39883
     },
     "480x480/crossword": {
       "flash": 69361,
-      "ram": 195648,
+      "ram": 195392,
       "flashByName": 69361
     },
     "480x480/eim-01": {
       "flash": 134875,
-      "ram": 297664,
+      "ram": 297504,
       "flashByName": 134875
     },
     "480x480/fifteen": {
-      "flash": 18027,
-      "ram": 55488,
+      "flash": 17699,
+      "ram": 55360,
       "flashByName": 17699
     },
     "480x480/forecast": {
       "flash": 105576,
-      "ram": 150272,
+      "ram": 150208,
       "flashByName": 105576
     },
     "480x480/frog": {
-      "flash": 19786,
-      "ram": 64096,
+      "flash": 19458,
+      "ram": 63936,
       "flashByName": 19458
     },
     "480x480/ftp-server": {
       "flash": 32973,
-      "ram": 74208,
+      "ram": 74080,
       "flashByName": 32973
     },
     "480x480/ha-panel": {
       "flash": 207845,
-      "ram": 408384,
+      "ram": 408032,
       "flashByName": 207845
     },
     "480x480/orbit": {
-      "flash": 20258,
-      "ram": 59296,
+      "flash": 19930,
+      "ram": 59136,
       "flashByName": 19930
     },
     "480x480/photo-frame": {
       "flash": 81142,
-      "ram": 1008288,
+      "ram": 1008096,
       "flashByName": 81142
     },
     "480x480/sandwich-tower": {
-      "flash": 23582,
-      "ram": 79424,
+      "flash": 23254,
+      "ram": 79296,
       "flashByName": 23254
     },
     "480x480/settings": {
       "flash": 59748,
-      "ram": 84064,
+      "ram": 83904,
       "flashByName": 59748
     },
     "480x480/star-guard": {
       "flash": 67017,
-      "ram": 141696,
+      "ram": 141568,
       "flashByName": 67017
     },
     "480x480/weather": {
       "flash": 18869,
-      "ram": 42144,
+      "ram": 42080,
       "flashByName": 18869
     }
   }

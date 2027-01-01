@@ -1,7 +1,12 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from './fixtures.ts';
 import { REPOSITORY, SITE } from '../../scripts/site.mjs';
 import { upstreamInfo } from '../../scripts/upstream-info.mjs';
 import { upstreamLabel } from '../../src/upstream.ts';
+
+const ROOT = join(import.meta.dirname, '..', '..');
 
 test('the empty shell shows the upstream release in the About box', async ({ page }) => {
   await page.goto('./');
@@ -45,6 +50,24 @@ test('the empty shell shows the upstream release in the About box', async ({ pag
 
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
+});
+
+test('the site serves every licence text of the runtime and of mpy-cross', async ({ page }) => {
+  const { assets } = JSON.parse(readFileSync(join(ROOT, 'runtime.lock.json'), 'utf8')) as {
+    assets: Record<'runtime' | 'mpyCross', { licenses: Record<string, string> }>;
+  };
+  await page.goto('./');
+  for (const [kind, folder] of [
+    ['runtime', 'runtime'],
+    ['mpyCross', 'mpy-cross'],
+  ] as const) {
+    for (const [name, hash] of Object.entries(assets[kind].licenses)) {
+      // by its sha256: for a file that is not there the server may answer with the page
+      const served = await page.request.get(new URL(`${folder}/licenses/${name}`, page.url()).href);
+      const body = await served.body();
+      expect(createHash('sha256').update(body).digest('hex'), `${folder}: ${name}`).toBe(hash);
+    }
+  }
 });
 
 test('Help has the online documentation, as the desktop', async ({ page }) => {
