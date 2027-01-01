@@ -10,6 +10,10 @@ const ROOT = join(import.meta.dirname, '..', '..');
 
 test('the empty shell shows the upstream release in the About box', async ({ page }) => {
   await page.goto('./');
+  // the title names the project once Python has started: with three browsers on one PC that can
+  // take longer than an expect waits
+  await page.waitForFunction(() => window.lmsStudio?.started !== undefined);
+  await page.evaluate(() => window.lmsStudio.started);
   await expect(page).toHaveTitle(/ — Copper and Code Studio$/);
   await expect(page.getByRole('menubar', { name: 'Main menu' })).toBeVisible();
   // what a search engine or the preview of a shared link reads: the page is empty without its script
