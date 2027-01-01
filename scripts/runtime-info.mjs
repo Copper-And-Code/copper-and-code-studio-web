@@ -18,7 +18,7 @@ export const ASSETS = {
   mpyCross: {
     asset: (tag) => `lms-mpy-cross-${tag}.zip`,
     files: ['mpy-cross.mjs', 'mpy-cross.wasm'],
-    licenses: ['MicroPython.txt'],
+    licenses: ['Emscripten.txt', 'MicroPython.txt', 'musl.txt'],
     out: join(ROOT, 'public', 'mpy-cross'),
   },
 };

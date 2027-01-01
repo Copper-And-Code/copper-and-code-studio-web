@@ -1,7 +1,8 @@
 // The web version of a game (phase 7): upstream's build/web.py in Pyodide, with mpy-cross in
 // WebAssembly answering compile_python, gives the same files as on the host
 // (tests/fixtures/web/files.json, from scripts/web-files.py).
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { PyodideInterface } from 'pyodide';
@@ -18,6 +19,42 @@ interface Reply<T> {
   result: T;
   error?: { message: string; traceback?: string };
 }
+
+const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
+const { assets } = JSON.parse(readFileSync(join(ROOT, 'runtime.lock.json'), 'utf8')) as {
+  assets: Record<'runtime' | 'mpyCross', { licenses: Record<string, string> }>;
+};
+
+/** The name of the source a .mpy holds: the first string of its table (docs of MicroPython, mpyfiles). */
+function sourceName(mpy: Uint8Array): string {
+  let at = 4;
+  const number = () => {
+    let value = 0;
+    for (;;) {
+      const byte = mpy[at++] ?? 0;
+      value = value * 128 + (byte & 127);
+      if (byte < 128) return value;
+    }
+  };
+  number(); // how many strings
+  number(); // how many objects
+  const length = number() >> 1;
+  return new TextDecoder().decode(mpy.slice(at, at + length));
+}
+
+describe('the licence texts of the WebAssembly builds', () => {
+  for (const [kind, folder] of [
+    ['runtime', 'public/runtime/licenses'],
+    ['mpyCross', 'public/mpy-cross/licenses'],
+  ] as const) {
+    it(`are all in ${folder}, which the site serves`, () => {
+      const there = readdirSync(join(ROOT, folder)).sort();
+      expect(
+        Object.fromEntries(there.map((n) => [n, sha256(readFileSync(join(ROOT, folder, n)))])),
+      ).toEqual(assets[kind].licenses);
+    });
+  }
+});
 
 describe.skipIf(!existsSync(FIXTURE))('web version', () => {
   let py: PyodideInterface;
@@ -67,12 +104,38 @@ describe.skipIf(!existsSync(FIXTURE))('web version', () => {
     return call<{ directory: string; name: string; files: string[] }>('web_build');
   }
 
-  for (const example of [
-    '1024x600/snake',
-    '480x480/fifteen',
-    '1024x600/eim-01',
-    '480x480/weather',
-  ]) {
+  /** What goes out with an exported app: every licence text, and no folder of where it was built. */
+  function expectFitToPublish(folder: string, files: string[]) {
+    const texts = files.filter((name) => name.startsWith('licenses/'));
+    expect(
+      Object.fromEntries(
+        texts.map((n) => [n.slice('licenses/'.length), sha256(py.FS.readFile(`${folder}/${n}`))]),
+      ),
+    ).toEqual(assets.runtime.licenses);
+    for (const name of files) {
+      const data = py.FS.readFile(`${folder}/${name}`) as Uint8Array;
+      if (name.endsWith('.mpy')) {
+        expect(sourceName(data), name).toBe(
+          name
+            .split('/')
+            .pop()
+            ?.replace(/\.mpy$/, '.py'),
+        );
+      }
+      const text = Buffer.from(data).toString('latin1');
+      // the folders of Python in the page, and those of this PC
+      for (const place of ['/web/check', '/web/dist', '/web/cache', '/ws/', ROOT, '/opt/devel']) {
+        expect(text.includes(place), `${name} holds ${place}`).toBe(false);
+      }
+      // the only home is Emscripten's own, in the JavaScript of the runtime
+      const homes = new Set(text.match(/\/home\/\w+/g));
+      homes.delete('/home/web_user');
+      expect([...homes], name).toEqual([]);
+    }
+  }
+
+  const examples = Object.keys(expected).filter((name) => !name.startsWith('program:'));
+  for (const example of examples) {
     it(`builds ${example} with the host's files`, async () => {
       const reply = await build(example);
       expect(reply.error?.traceback ?? '').toBe('');
@@ -81,15 +144,20 @@ describe.skipIf(!existsSync(FIXTURE))('web version', () => {
       // the game is bytecode, as the native mpy-cross gives it
       const ui = py.FS.readFile(`${reply.result.directory}/game/ui.mpy`);
       expect(ui[0]).toBe(0x4d);
+      expectFitToPublish(reply.result.directory, reply.result.files);
     }, 120_000);
   }
 
   it('builds a program without pages, as Run in the Browser', () => {
     copyIn(py, join(ROOT, 'upstream/examples/shell'), '/ws/shell');
-    const reply = call<{ name: string; files: string[] }>('program_web', '/ws/shell/shell.py');
+    const reply = call<{ directory: string; name: string; files: string[] }>(
+      'program_web',
+      '/ws/shell/shell.py',
+    );
     expect(reply.error?.traceback ?? '').toBe('');
     expect(reply.result.name).toBe(expected['program:shell']?.folder);
     expect(reply.result.files).toEqual(expected['program:shell']?.files);
+    expectFitToPublish(reply.result.directory, reply.result.files);
   });
 
   it('reports a syntax error of the project instead of building', async () => {

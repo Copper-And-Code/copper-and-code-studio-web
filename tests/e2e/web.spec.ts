@@ -2,6 +2,7 @@
 // server, runs the game in all 3 engines; its files are those of upstream's build/web.py for the
 // same project (tests/fixtures/web/files.json, from scripts/web-files.py on the host). The
 // IDE's own preview opens it too, and a program without pages runs in the browser.
+import { createHash } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -108,6 +109,21 @@ test('the zip of a game, served by a static server, runs it, with upstream files
   expect(names.map((name) => name.slice('Snake-web/'.length)).sort()).toEqual(
     expected['1024x600/snake']?.files,
   );
+  // every licence text of the runtime goes with the game
+  const lock = JSON.parse(readFileSync(join(ROOT, 'runtime.lock.json'), 'utf8')) as {
+    assets: { runtime: { licenses: Record<string, string> } };
+  };
+  const texts = names.filter((name) => name.startsWith('Snake-web/licenses/'));
+  expect(
+    Object.fromEntries(
+      texts.map((name) => [
+        name.slice('Snake-web/licenses/'.length),
+        createHash('sha256')
+          .update(zip[name] as Uint8Array)
+          .digest('hex'),
+      ]),
+    ),
+  ).toEqual(lock.assets.runtime.licenses);
   // unpacked and served, in a page of its own
   const folder = mkdtempSync(join(tmpdir(), 'lms-web-'));
   try {

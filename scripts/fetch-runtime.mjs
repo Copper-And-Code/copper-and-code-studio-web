@@ -52,7 +52,10 @@ for (const [kind, spec] of Object.entries(ASSETS)) {
     writeFileSync(cached, zip);
   }
   const files = new Map(Object.entries(unzipSync(new Uint8Array(zip))));
-  for (const [name, expected] of Object.entries(entry.files)) {
+  // the lock names every licence text as well: none can go missing without a word
+  const texts = Object.entries(entry.licenses ?? {}).map(([n, hash]) => [`licenses/${n}`, hash]);
+  if (!texts.length) fail(`runtime.lock.json names no licence text for ${entry.asset}`);
+  for (const [name, expected] of [...Object.entries(entry.files), ...texts]) {
     const data = files.get(name);
     if (!data || sha256(data) !== expected)
       fail(`${name} in ${entry.asset} does not match the lock`);

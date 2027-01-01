@@ -61,6 +61,12 @@ lock.assets[kind] = {
   size: zip.length,
   sha256: sha256(zip),
   files: Object.fromEntries(spec.files.map((n) => [n, sha256(files[n][0])])),
+  licenses: Object.fromEntries(
+    Object.keys(files)
+      .filter((n) => n.startsWith('licenses/'))
+      .sort()
+      .map((n) => [n.slice('licenses/'.length), sha256(files[n][0])]),
+  ),
 };
 writeFileSync(LOCK, JSON.stringify(lock, null, 2) + '\n');
 console.log(`${join(CACHE, name)}: ${zip.length} bytes, sha256 ${lock.assets[kind].sha256}`);

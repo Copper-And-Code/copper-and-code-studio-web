@@ -94,6 +94,7 @@
     "tests/test_selftest.py::test_selftest_lists_and_refuses_unknown_scenarios": "starts the Qt IDE in a process",
     "tests/test_selftest.py::test_selftest_runs_every_scenario_in_the_real_ide": "starts the Qt IDE in a process",
     "tests/test_selftest.py::test_the_settings_of_the_person_are_not_touched": "starts a Python of its own, with PySide6",
+    "tests/test_sources.py::test_the_archive_has_the_esptool_of_the_packages": "reads the esptool installed for the desktop's packages: the web IDE writes the ESP32 with esptool-js",
     "tests/test_stm32h7.py::test_interactive_uart_console_leaves_the_raw_repl_once": "starts a thread, which Pyodide cannot; device/ is replaced by the Web Serial board stack (phase 6)",
     "tests/test_stm32h7.py::test_uart_console_does_not_close_or_reopen_port": "starts a thread, which Pyodide cannot; device/ is replaced by the Web Serial board stack (phase 6)",
     "tests/test_terminal.py::test_keys_become_the_bytes_of_xterm": "uses the qtbot fixture of pytest-qt: a test of the Qt UI",
