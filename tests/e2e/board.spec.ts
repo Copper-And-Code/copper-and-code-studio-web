@@ -667,6 +667,10 @@ test.describe('a board without LVGL', () => {
     await menu(page, 'Device', 'Manage Board Profiles…');
     const dialog = page.locator('lms-dialogs dialog[open]');
     await dialog.getByRole('button', { name: 'New without LVGL' }).click();
+    // Python makes the new board, then it is the selected one: a name typed before that goes to
+    // the board selected until then
+    const selected = dialog.getByTestId('profiles').locator('tbody tr[aria-selected="true"]');
+    await expect(selected).toContainText('No LVGL');
     await dialog.locator('#profile-name').fill('My Pico');
     await dialog.locator('#profile-name').press('Enter');
     const row = dialog.getByTestId('profiles').locator('tbody tr', { hasText: 'My Pico' });
